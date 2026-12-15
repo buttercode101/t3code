@@ -114,7 +114,7 @@ const isSshLaunchedServe = (pid: number) =>
   );
 
 /**
- * A server that a Agent Platform app on another machine launched over SSH, recorded as `managed`
+ * A server that an Agent Platform app on another machine launched over SSH, recorded as `managed`
  * under `<home>/ssh-launch/<key>/`. A newer one may have migrated the database past this app.
  */
 const isYieldingSshServer = Effect.fn("DesktopHomeOwner.isYieldingSshServer")(function* (
@@ -237,18 +237,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Agent Platform background service is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`t3 service uninstall\`, passing \`--base-dir\` with this Agent Platform home, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+              msg`The Agent Platform background service is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`agent-platform service uninstall\`, passing \`--base-dir\` with this Agent Platform home, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Agent Platform background service is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`t3 service uninstall\`, passing \`--base-dir\` with this Agent Platform home, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+              msg`The Agent Platform background service is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`agent-platform service uninstall\`, passing \`--base-dir\` with this Agent Platform home, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg`Another Agent Platform server (for example \`t3 serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another Agent Platform server (for example \`t3 serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
           );
     },
   });
