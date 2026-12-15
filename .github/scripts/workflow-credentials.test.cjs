@@ -306,3 +306,15 @@ test("a release version bump rewrites only the version of each release manifest"
   );
   assert.throws(() => setReleaseVersion('{\n  "name": "x"\n}\n', "1.2.3"), /exactly one/);
 });
+
+
+for (const workflow of [
+  "workflows/mobile-eas-preview.yml",
+  "workflows/mobile-eas-preview-fork.yml",
+]) {
+  test(`the ${workflow} fallback resolves a valid Expo build URL`, () => {
+    const source = read(workflow);
+    assert.match(source, /https:\\/\\/expo\\.dev\\/accounts\\/expo\\/projects\\/agent-platform\\/builds\\/\\\\\\(\\.id\\)/);
+    assert.doesNotMatch(source, /https:\\/\\/expo\\.dev\\/\\\\\\(\\.id\\)/);
+  });
+}
