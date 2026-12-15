@@ -112,8 +112,8 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       yield* fs.symlink(npmLauncher, path.join(prefix, "bin/agent-platform"));
       expect(
         yield* rootCommand({
-          node: "/home/theo/ .agent-platform/runtime/versions/1.0.0/agent-platform",
-          entry: "/home/theo/ .agent-platform/runtime/versions/1.0.0/agent-platform",
+          node: "/home/theo/.agent-platform/runtime/versions/1.0.0/agent-platform",
+          entry: "/home/theo/.agent-platform/runtime/versions/1.0.0/agent-platform",
           executable: true,
           path: path.join(prefix, "bin"),
           env: { AGENT_PLATFORM_NPM_LAUNCHER_PATH: npmLauncher },
@@ -133,7 +133,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const executable = path.join(root, " .agent-platform/runtime/versions/1.0.0/agent-platform");
+      const executable = path.join(root, ".agent-platform/runtime/versions/1.0.0/agent-platform");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "");
       for (const [relative, kind] of [
@@ -200,7 +200,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
-      // The install script's launcher names ~/ .agent-platform, which here links to a home elsewhere.
+      // The install script's launcher names ~/.agent-platform, which here links to a home elsewhere.
       const executable = path.join(root, "data/t3/runtime/versions/1.0.0/agent-platform");
       const launcher = path.join(root, "bin/agent-platform");
       const copy = path.join(root, "bin/t3-copy");
@@ -208,8 +208,8 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
-      yield* fs.symlink(path.join(root, "data/agent-platform"), path.join(root, " .agent-platform"));
-      yield* fs.symlink(path.join(root, " .agent-platform/runtime/versions/1.0.0/agent-platform"), launcher);
+      yield* fs.symlink(path.join(root, "data/agent-platform"), path.join(root, ".agent-platform"));
+      yield* fs.symlink(path.join(root, ".agent-platform/runtime/versions/1.0.0/agent-platform"), launcher);
       // Earlier PATH entries hold a directory and a non-executable file named agent-platform.
       yield* fs.makeDirectory(path.join(root, "shadow-dir/agent-platform"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
@@ -224,7 +224,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
           Effect.provideService(HostProcess.HomeDirectory, root),
           Effect.provideService(HostProcess.Platform, "linux"),
         );
-      const baseDir = path.join(root, " .agent-platform");
+      const baseDir = path.join(root, ".agent-platform");
 
       expect(yield* resolve("t3")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
@@ -235,7 +235,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.remove(launcher);
       yield* fs.writeFileString(
         launcher,
-        posixLauncherScript(path.join(root, " .agent-platform/runtime/versions/1.0.0/agent-platform")),
+        posixLauncherScript(path.join(root, ".agent-platform/runtime/versions/1.0.0/agent-platform")),
         { mode: 0o755 },
       );
       expect(yield* resolve(executable, path.join(root, "bin"))).toEqual({
