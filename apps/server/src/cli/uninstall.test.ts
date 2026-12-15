@@ -73,14 +73,14 @@ it.layer(layerTest)("agent-platform uninstall command", (it) => {
         const path = yield* Path.Path;
         const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-cli-test-" });
         const baseDir = path.join(home, ".agent-platform");
-        const entry = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
+        const entry = (version: string) => path.join(baseDir, "runtime/versions", version, "agent-platform");
         const installed = entry("0.1.0");
         for (const executable of [installed, entry(packageJson.version)]) {
           yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
           yield* fs.writeFileString(executable, "", { mode: 0o755 });
         }
         const binDir = path.join(home, ".local/bin");
-        const launcher = path.join(binDir, "t3");
+        const launcher = path.join(binDir, "agent-platform");
         yield* fs.makeDirectory(binDir, { recursive: true });
         yield* fs.symlink(installed, launcher);
         const bootService = BootService.BootService.of({
@@ -146,7 +146,7 @@ it.layer(NodeServices.layer)("agent-platform uninstall launcher", (it) => {
       assert.isUndefined(yield* findOwnedLauncher({ launchedAs: undefined, versionsDir }));
       // A script launcher execs by absolute path, so argv0 names the executable.
       const scriptDir = path.join(root, "script-bin");
-      const script = path.join(scriptDir, "t3");
+      const script = path.join(scriptDir, "agent-platform");
       yield* fs.makeDirectory(scriptDir);
       yield* fs.writeFileString(script, posixLauncherScript(exe), { mode: 0o755 });
       assert.equal(
@@ -160,7 +160,7 @@ it.layer(NodeServices.layer)("agent-platform uninstall launcher", (it) => {
 
       // On Windows, only the shim exactly as written is ours; a user's wrapper stays.
       const shimDir = path.join(root, "win-bin");
-      const shim = path.join(shimDir, "t3.cmd");
+      const shim = path.join(shimDir, "agent-platform.cmd");
       yield* fs.makeDirectory(shimDir);
       const windowsOwner = (contents: string) =>
         fs
@@ -222,8 +222,8 @@ it.layer(NodeServices.layer)("agent-platform uninstall launcher", (it) => {
         ]);
       }
 
-      // On Windows only an unedited t3.cmd is ours; a hand-edited wrapper belongs to the user.
-      const cmd = path.join(root, "bin/t3.cmd");
+      // On Windows only an unedited agent-platform.cmd is ours; a hand-edited wrapper belongs to the user.
+      const cmd = path.join(root, "bin/agent-platform.cmd");
       const edited = path.join(root, "bin/edited.cmd");
       // A shim written through a junctioned home names the junction, not the real path.
       const cmdThroughAlias = path.join(root, "bin/t3-alias.cmd");
@@ -264,7 +264,7 @@ it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-" });
       const runtimeDir = path.join(root, "t3 home %COMSPEC% !COMSPEC! & data", "runtime");
       yield* fs.makeDirectory(path.join(runtimeDir, "versions", "1.0.0"), { recursive: true });
-      yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "t3.exe"), "");
+      yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "agent-platform.exe"), "");
 
       // The directory `agent-platform uninstall` is run from holds its own `ping`, which must stay unused.
       const marker = path.join(root, "ping-ran.txt");
