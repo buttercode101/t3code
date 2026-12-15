@@ -38,7 +38,11 @@ function key(input: Pick<ResourceAttributionRecord, "component" | "operation">):
 function nonNegativeInteger(value: number | undefined, fallback: number): number {
   if (value === undefined) return fallback;
   if (!Number.isFinite(value)) return 0;
-  return Math.max(0, Math.round(value));
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.round(value)));
+}
+
+function saturatingAdd(current: number, next: number): number {
+  return Math.min(Number.MAX_SAFE_INTEGER, current + next);
 }
 
 function add(
@@ -54,11 +58,11 @@ function add(
     component: input.component,
     operation: input.operation,
     logicalReadBytes:
-      (current?.logicalReadBytes ?? 0) + nonNegativeInteger(input.logicalReadBytes, 0),
+      saturatingAdd(current?.logicalReadBytes ?? 0, nonNegativeInteger(input.logicalReadBytes, 0)),
     logicalWriteBytes:
-      (current?.logicalWriteBytes ?? 0) + nonNegativeInteger(input.logicalWriteBytes, 0),
-    count: (current?.count ?? 0) + nonNegativeInteger(input.count, 1),
-    durationMs: (current?.durationMs ?? 0) + nonNegativeInteger(input.durationMs, 0),
+      saturatingAdd(current?.logicalWriteBytes ?? 0, nonNegativeInteger(input.logicalWriteBytes, 0)),
+    count: saturatingAdd(current?.count ?? 0, nonNegativeInteger(input.count, 1)),
+    durationMs: saturatingAdd(current?.durationMs ?? 0, nonNegativeInteger(input.durationMs, 0)),
   };
 }
 
