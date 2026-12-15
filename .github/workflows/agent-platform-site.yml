@@ -1,0 +1,48 @@
+name: Agent Platform Site
+
+on:
+  push:
+    branches:
+      - buttercode/resource-disciplined-runtime
+    paths:
+      - "apps/site/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/agent-platform-site.yml"
+  pull_request:
+    paths:
+      - "apps/site/**"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "package.json"
+      - ".github/workflows/agent-platform-site.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-platform-site-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Typecheck and build marketing site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb # v1.15.0
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: false
+
+      - name: Install only the site workspace
+        run: vp install --filter @buttercode/agent-platform-site
+
+      - name: Typecheck and build
+        run: vp run --filter @buttercode/agent-platform-site build
