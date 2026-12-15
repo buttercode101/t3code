@@ -40,6 +40,7 @@ These are one product, sharing contracts, server behavior, identity, environment
 - Idle terminals and provider processes must sleep or exit according to lifecycle policy; cleanup must cover descendants, not only the direct child.
 - History, activity payloads, diffs, telemetry labels, caches, and indexes need explicit size/cardinality/age bounds.
 - Provide a low-resource profile suitable for 8–16 GB machines and modest Linux VPS instances.
+- On Linux, each thread-owned agent scope is capped at 40% of host RAM (minimum 2 GiB, while reserving 4 GiB for the host), with an 80% memory-high threshold when swap exists, a CPU quota capped at two cores, and a 128-process task limit. The parent agent slice retains its separate host-wide memory cap. Shared provider sessions retain the parent cap but do not receive per-thread memory kill limits. Windows and macOS currently provide process-tree containment and cleanup; equivalent per-agent CPU/memory quotas are not yet claimed.
 
 ### Deterministic orchestration
 

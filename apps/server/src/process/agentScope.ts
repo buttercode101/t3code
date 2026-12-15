@@ -1,5 +1,6 @@
-// oxlint-disable effecttsgo/node-builtin-import -- unit names and RAM size come from the host.
+// oxlint-disable effecttsgo/node-builtin-import -- unit names, RAM size, and CPU capacity come from the host.
 import * as NodeCrypto from "node:crypto";
+import * as NodeOS from "node:os";
 
 import {
   type AgentControlGroups,
@@ -49,6 +50,20 @@ function agentSliceMemoryLimits(totalBytes: number, hasSwap: boolean) {
     max: Math.max(totalBytes - 4 * GiB, Math.floor(totalBytes * 0.75)),
   };
 }
+/** A thread-owned agent cannot take more than 40% of host RAM or two CPU cores. */
+function agentScopeMemoryLimits(totalBytes: number, hasSwap: boolean) {
+  const max = Math.max(2 * GiB, Math.min(Math.floor(totalBytes * 0.4), totalBytes - 4 * GiB));
+  return {
+    high: hasSwap ? Math.max(GiB, Math.floor(max * 0.8)) : "infinity",
+    max,
+  };
+}
+
+const AGENT_SCOPE_TASKS_MAX = 128;
+const AGENT_SCOPE_CPU_QUOTA_PERCENT = Math.max(
+  100,
+  Math.min(200, NodeOS.availableParallelism() * 100),
+);
 
 export interface ScopeState {
   readonly loadState: string;
@@ -313,6 +328,15 @@ export const make = Effect.gen(function* () {
         runtimeDir,
         supportsOomPolicy,
         applyMemoryLimits,
+        agentProperties: Effect.gen(function* () {
+          const limits = agentScopeMemoryLimits(totalMemoryBytes(), yield* readHasSwap);
+          return [
+            `MemoryHigh=${limits.high}`,
+            `MemoryMax=${limits.max}`,
+            `CPUQuota=${AGENT_SCOPE_CPU_QUOTA_PERCENT}%`,
+            `TasksMax=${AGENT_SCOPE_TASKS_MAX}`,
+          ];
+        }),
       };
     }),
   );
@@ -552,6 +576,7 @@ export const make = Effect.gen(function* () {
       // Clear the launch thread's previous scope instead.
       const continuing = shared === true && scope.supportsOomPolicy;
       const owned = threadId !== undefined && !continuing;
+      const agentProperties = owned ? yield* scope.agentProperties : [];
       if (threadId !== undefined)
         yield* track(scope.systemctl, threadId, owned ? unit : undefined, shared === true);
       const systemdScope: AgentSystemdScope = {
@@ -563,6 +588,7 @@ export const make = Effect.gen(function* () {
         // unload the unit even when it fails.
         options: [
           ...SCOPE_OPTIONS,
+          ...agentProperties.map((property) => `--property=${property}`),
           ...(scope.supportsOomPolicy
             ? [`--property=OOMPolicy=${continuing ? "continue" : "stop"}`]
             : []),

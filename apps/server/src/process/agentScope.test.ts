@@ -189,6 +189,11 @@ describe("AgentScope service", () => {
         const first = yield* scope.wrap({ command: "agent", args: [], name: "t", threadId: "a" });
         units.set(unitOf(first), { activeState: "failed", result: "oom-kill" });
         const second = yield* scope.wrap({ command: "agent", args: [], name: "t", threadId: "a" });
+        const agentMemoryMax = Math.floor(16 * GiB * 0.4);
+        expect(second.args).toContain(`--property=MemoryHigh=${Math.floor(agentMemoryMax * 0.8)}`);
+        expect(second.args).toContain(`--property=MemoryMax=${agentMemoryMax}`);
+        expect(second.args.some((arg) => /^--property=CPUQuota=\d+%$/.test(String(arg)))).toBe(true);
+        expect(second.args).toContain("--property=TasksMax=128");
         units.set(unitOf(second), { activeState: "active", result: "success" });
         expect(yield* scope.oomKilled("a")).toBe(false);
 
@@ -224,6 +229,8 @@ describe("AgentScope service", () => {
           expect(codex.args).toContain("--property=OOMPolicy=continue");
           expect(codex.args).not.toContain("--property=OOMPolicy=stop");
           expect(codex.args).toContain("--property=TimeoutStopSec=10s");
+          expect(codex.args.some((arg) => String(arg).startsWith("--property=MemoryMax="))).toBe(false);
+          expect(codex.args.some((arg) => String(arg).startsWith("--property=CPUQuota="))).toBe(false);
           expect(codex.args).toContain("--collect");
           units.set(unitOf(codex), { activeState: "active", result: "success" });
           expect(yield* scope.oomKilled("a")).toBe(false);
@@ -298,8 +305,10 @@ describe("AgentScope service", () => {
 
         // Without swap, MemoryHigh only throttles; MemoryMax must OOM-kill the runaway.
         memory.swapKb = 0;
-        yield* launch;
+        const noSwapAgent = yield* launch;
         expect(memoryLimits().at(-1)).toEqual(["MemoryHigh=infinity", `MemoryMax=${18 * GiB}`]);
+        expect(noSwapAgent.args).toContain("--property=MemoryHigh=infinity");
+        expect(noSwapAgent.args).toContain(`--property=MemoryMax=${Math.floor(22 * GiB * 0.4)}`);
       }),
     ),
   );
