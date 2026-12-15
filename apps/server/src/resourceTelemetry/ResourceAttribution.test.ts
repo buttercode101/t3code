@@ -19,7 +19,9 @@ describe("ResourceAttribution", () => {
       const snapshot = yield* attribution.snapshot;
 
       expect(snapshot.entries).toHaveLength(128);
-      expect(snapshot.entries.find((entry) => entry.component === "dynamic-component-0")?.count).toBe(2);
+      expect(
+        snapshot.entries.find((entry) => entry.component === "dynamic-component-0")?.count,
+      ).toBe(2);
       const overflow = snapshot.entries.find(
         (entry) => entry.component === "other" && entry.operation === "overflow",
       );
