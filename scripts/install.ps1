@@ -170,7 +170,7 @@ if (-not $version) {
   $version = $tag.Substring(1)
 }
 if ($version -match '-preview\.') {
-  Write-Warning "Agent Platform $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set AGENT_PLATFORM_CHANNEL=stable (the default) for a supported build."
+  Write-Warning "Agent Platform $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set AGENT_PLATFORM_CHANNEL=stable when stable releases are available."
   if ($channel -ne "preview" -and -not $env:AGENT_PLATFORM_VERSION) {
     Fail "refusing a preview build that was not explicitly requested"
   }
@@ -197,7 +197,7 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
     } catch {
       $status = $_.Exception.Response.StatusCode.value__
       if ($status -eq 404) {
-        Fail "Agent Platform $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g agent-platform@$version'"
+        Fail "Agent Platform $version has no release archive for win32-$arch; this release predates the self-contained CLI; install the desktop app or build from source"
       }
       throw
     }
