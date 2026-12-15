@@ -2,30 +2,30 @@
 # Installs the Agent Platform CLI from a GitHub Release archive. Needs only sh, tar,
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
-#   curl -fsSL https://agent-platform.codes/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/buttercode101/t3code/buttercode/resource-disciplined-runtime/scripts/install.sh | sh
 #
 # Environment:
 #   AGENT_PLATFORM_CHANNEL           release train to follow: stable, nightly, or preview
-#                            (default: stable; preview is a maintainers' test train)
+#                            (default: preview during early access)
 #   AGENT_PLATFORM_VERSION           exact version to install (overrides AGENT_PLATFORM_CHANNEL)
 #   AGENT_PLATFORM_HOME              Agent Platform home directory (default: ~/.agent-platform)
 #   AGENT_PLATFORM_INSTALL_BIN_DIR   where the `agent-platform` command goes (default: ~/.local/bin)
 #   AGENT_PLATFORM_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
 # The archive is unpacked into $AGENT_PLATFORM_HOME/runtime/versions/<version>, the
-# same layout `t3 service install` uses, so the service reuses this download
+# same layout `agent-platform service install` uses, so the service reuses this download
 # instead of fetching the release again.
 set -eu
 
-repo="buttercode101/agent-platformcode"
+repo="buttercode101/t3code"
 base_url="${AGENT_PLATFORM_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
 agent_platform_home="${AGENT_PLATFORM_HOME:-$HOME/.agent-platform}"
 case "$agent_platform_home" in
   /*) ;;
   *)
     # Preserve cwd's trailing newlines; trim only pwd's newline and the sentinel.
-    t3_cwd="$(pwd -P && printf .)"
-    agent_platform_home="${t3_cwd%??}/$agent_platform_home"
+    agent_platform_cwd="$(pwd -P && printf .)"
+    agent_platform_home="${agent_platform_cwd%??}/$agent_platform_home"
     ;;
 esac
 bin_dir="${AGENT_PLATFORM_INSTALL_BIN_DIR:-$HOME/.local/bin}"
@@ -36,7 +36,7 @@ while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin
 case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac
 
 fail() {
-  printf '\nt3 install: %s\n' "$1" >&2
+  printf '\nagent-platform install: %s\n' "$1" >&2
   exit 1
 }
 
@@ -211,7 +211,7 @@ fi
 case "$version" in
   *-preview.*)
     printf '%s\n' \
-      "t3 ${version} is a preview build." \
+      "Agent Platform ${version} is a preview build." \
       "  Preview builds are cut by maintainers from unreleased branches to exercise the release" \
       "  pipeline. They can be broken, receive no fixes, and are never offered as updates." \
       "  Set AGENT_PLATFORM_CHANNEL=stable (the default) for a supported build." >&2
@@ -242,12 +242,12 @@ else
   fetch_status=0
   fetch "${base_url}/v${version}/SHA256SUMS" "${staging}/SHA256SUMS" || fetch_status=$?
   if [ "$fetch_status" -eq 44 ]; then
-    fail "t3 ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g t3@${version}\`"
+    fail "Agent Platform ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g agent-platform@${version}\`"
   elif [ "$fetch_status" -ne 0 ]; then
     fail "could not download the release checksums"
   fi
   expected="$(grep " \*\{0,1\}${archive}\$" "${staging}/SHA256SUMS" | cut -d' ' -f1)"
-  [ -n "$expected" ] || fail "t3 ${version} has no release archive for ${platform}-${arch}"
+  [ -n "$expected" ] || fail "Agent Platform ${version} has no release archive for ${platform}-${arch}"
   download "${base_url}/v${version}/${archive}" "${staging}/${archive}" || fail "could not download ${archive}"
 
   step "Verifying the download..."
@@ -270,7 +270,7 @@ fi
 step "Setting up the Agent Platform command..."
 mkdir -p "$bin_dir"
 # Exec by absolute path: through a symlink, argv0 is the link, and the Cursor SDK looks for its
-# helpers beside it. agent-platform update and t3 install write the same script.
+# helpers beside it. agent-platform update and agent-platform install write the same script.
 nl='
 '
 launcher_head="#!/bin/sh${nl}exec '"
@@ -292,10 +292,10 @@ script_agent_platform() {
   [ -n "$unquoted" ] && [ "$(launcher_script "$unquoted"; printf x)" = "${contents}x" ] && printf '%s' "$unquoted"
   return 0
 }
-# Replace only this home's own t3 launchers: into its versions, or the desktop app's launcher.
+# Replace only this home's own Agent Platform launchers: into its versions, or the desktop app's launcher.
 # Anything else (a user's script, a copied binary) belongs to someone else.
 # Exactly <versions>/<version>/agent-platform ($1 under $2), never another program inside a version.
-version_t3() {
+version_agent_platform() {
   case "$1" in "$2"/*) ;; *) return 1 ;; esac
   case "${1#"$2"/}" in */*/*) return 1 ;; */agent-platform) return 0 ;; *) return 1 ;; esac
 }
@@ -317,17 +317,17 @@ if [ -e "${bin_dir}/agent-platform" ] || [ -L "${bin_dir}/agent-platform" ]; the
     case "$existing" in
       */./* | */../* | */. | */..) ;;
       *)
-        if version_t3 "$existing" "$versions_dir" || version_t3 "$existing" "$real_versions_dir" ||
+        if version_agent_platform "$existing" "$versions_dir" || version_agent_platform "$existing" "$real_versions_dir" ||
           [ "$existing" = "${agent_platform_home}/bin/agent-platform" ]; then owned=true; fi
         ;;
     esac
-    if [ -n "$existing_dir" ] && version_t3 "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
+    if [ -n "$existing_dir" ] && version_agent_platform "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
       owned=true
     fi
   fi
   "$owned" || fail "another Agent Platform launcher is already at ${bin_dir}/agent-platform. Remove it and run this again, or run ${target_dir}/agent-platform directly."
 fi
-launcher_tmp="$(mktemp "${bin_dir}/.t3.XXXXXX")"
+launcher_tmp="$(mktemp "${bin_dir}/.agent-platform.XXXXXX")"
 trap 'rm -f "$launcher_tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -357,7 +357,7 @@ read_from() {
     /*) case "$1" in *[!A-Za-z0-9_./-]*) ;; *) printf '%s' "$1" ;; esac ;;
   esac
 }
-# A command to paste for zsh, Linux bash, or fish, like `t3 install` prints. macOS bash reads only
+# A command to paste for zsh, Linux bash, or fish, like `agent-platform install` prints. macOS bash reads only
 # one of several startup files, so no single file is safe to change there.
 path_command=
 path_rest="$bin_dir"
@@ -381,21 +381,21 @@ if [ -n "$path_rest" ]; then
       [ -z "$config_dir" ] || path_command="mkdir -p ${fish_dir} && printf '\\n%s\\n' 'fish_add_path --append --path ${path_prefix}${path_rest}' >> ${fish_dir}/config.fish" ;;
   esac
 fi
-# A t3 earlier on PATH runs instead; the PATH command adds this folder last.
+# An Agent Platform launcher earlier on PATH runs instead; the PATH command adds this folder last.
 # A PATH entry with a trailing slash gives `dir//agent-platform`.
-first_agent_platform="$(command -v t3 2>/dev/null | tr -s / || true)"
+first_agent_platform="$(command -v agent-platform 2>/dev/null | tr -s / || true)"
 case "$first_agent_platform" in "" | "${bin_dir}/agent-platform") first_agent_platform= ;; esac
 if [ -n "$first_agent_platform" ]; then
   shown="$(printf '%sx' "${bin_dir}/agent-platform" | sed "s/'/'\\\\''/g")"
-  printf "  Another t3 at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_agent_platform" "$bold" "${shown%x}" "$reset"
+  printf "  Another Agent Platform launcher at %s runs first, so run %s'%s'%s to use this one.\\n\\n" "$first_agent_platform" "$bold" "${shown%x}" "$reset"
 else
   case ":${PATH}:" in
-    *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %st3%s to use Agent Platform here, or %sagent-platform up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;
+    *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %sagent-platform%s to use Agent Platform here, or %sagent-platform up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;
     *)
       if [ -n "$path_command" ]; then
-        printf '  %s is not on your PATH yet. Add it with:\n\n    %s\n\n  Then open a new terminal and run %st3%s.\n\n' "$bin_dir" "$path_command" "$bold" "$reset"
+        printf '  %s is not on your PATH yet. Add it with:\n\n    %s\n\n  Then open a new terminal and run %sagent-platform%s.\n\n' "$bin_dir" "$path_command" "$bold" "$reset"
       else
-        printf '  Add %s to your PATH, then run %st3%s.\n\n' "$bin_dir" "$bold" "$reset"
+        printf '  Add %s to your PATH, then run %sagent-platform%s.\n\n' "$bin_dir" "$bold" "$reset"
       fi
       ;;
   esac
