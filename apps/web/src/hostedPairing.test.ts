@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   buildHostedPairingUrl,
   buildHostedChannelSelectionUrl,
+  configuredHostedAppUrl,
   isHostedStaticApp,
   hasHostedPairingRequest,
   readHostedPairingRequest,
@@ -11,6 +12,21 @@ import {
 describe("hostedPairing", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it("uses the desktop's explicitly bundled hosted origin when present", () => {
+    vi.stubEnv("VITE_HOSTED_APP_URL", "");
+    vi.stubGlobal("window", {
+      desktopBridge: {
+        connectConfig: {
+          clerkPublishableKey: "pk_test",
+          clerkJwtTemplate: "agent-platform",
+          relayUrl: "https://relay.example.test",
+          hostedAppUrl: "https://desktop-auth.example.test",
+        },
+      },
+    });
+    expect(configuredHostedAppUrl()).toBe("https://desktop-auth.example.test");
   });
 
   it("does not enable hosted pairing without an explicit product-owned hosted URL", () => {
