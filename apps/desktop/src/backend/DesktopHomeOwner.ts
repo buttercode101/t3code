@@ -225,7 +225,7 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
     onNone: () =>
       m(
         msg(
-          "Another Agent Platform server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `agent-platform update`. If the older launcher cannot update, run `agent-platform service uninstall` and optionally reinstall with `agent-platform service install` from a current CLI. Use `a current `agent-platform` CLI build` if `agent-platform` is missing or outdated, and pass `--base-dir` with the service's Agent Platform home to each command. Then reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.",
+          "Another Agent Platform server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `agent-platform update`. If the older launcher cannot update, run `agent-platform service uninstall` and optionally reinstall with `agent-platform service install` from a current CLI. Use a current Agent Platform CLI build if the agent-platform command is missing or outdated, and pass `--base-dir` with the service's Agent Platform home to each command. Then reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.",
         ),
       ),
     onSome: (owner) => {
@@ -245,10 +245,10 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       }
       return owner.serverVersion
         ? m(
-            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
+            msg`Another Agent Platform server (for example \`agent-platform serve\`, or one started over SSH) is using this Agent Platform home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an Agent Platform app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Agent Platform. You can also set a separate AGENT_PLATFORM_HOME and pair with the running server.`,
           );
     },
   });
