@@ -17,6 +17,7 @@ on:
       - "pnpm-workspace.yaml"
       - ".github/workflows/agent-platform-preview-builds.yml"
       - ".github/workflows/agent-platform-draft-release.yml"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
