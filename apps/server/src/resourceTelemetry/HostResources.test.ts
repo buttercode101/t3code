@@ -119,9 +119,9 @@ const layerConfig = Config.layerTest(process.cwd(), { prefix: "host-resources-" 
 
 const GiB = 1024 ** 3;
 const MiB = 1024 ** 2;
-const cgroup = "/sys/fs/cgroup/t3.slice/server.scope";
+const cgroup = "/sys/fs/cgroup/app.slice/agent-platform.service";
 const unlimitedCgroup = {
-  "/proc/self/cgroup": ["0::/t3.slice/server.scope\n"],
+  "/proc/self/cgroup": ["0::/app.slice/agent-platform.service\n"],
   "/proc/meminfo": [`MemTotal: ${4 * 1024 * 1024} kB\nMemAvailable: ${2 * 1024 * 1024} kB\n`],
   [`${cgroup}/cpu.max`]: ["max 100000\n"],
   [`${cgroup}/cpu.stat`]: ["usage_usec 5000000\n"],
@@ -232,7 +232,7 @@ describe("HostResources.layer", () => {
           Layer.provide(
             Layer.succeed(AgentScope.AgentScope, {
               ...AgentScope.AgentScope.defaultValue(),
-              controlGroups: Effect.succeed({ slice: "/t3-agents.slice", scopes: [] }),
+              controlGroups: Effect.succeed({ slice: "/app-agent-platform-agents.slice", scopes: [] }),
             }),
           ),
         ),
@@ -250,7 +250,7 @@ describe("HostResources.layer", () => {
     }).pipe(Effect.provide(linuxHost(unlimitedCgroup, makeHostProbes({ busy: 0.25 })))),
   );
 
-  it.effect("reports deduplicated local storage disks sorted with symlinked T3 storage first", () =>
+  it.effect("reports deduplicated local storage disks sorted with symlinked Agent Platform storage first", () =>
     Effect.gen(function* () {
       const config = yield* Config.ServerConfig;
       const workDisk = { bavail: 750 * 1024 * 1024, blocks: 1500 * 1024 * 1024, bsize: 1024 };
@@ -266,8 +266,8 @@ describe("HostResources.layer", () => {
           },
         },
         realPaths: {
-          [config.baseDir]: "/work/.t3",
-          [config.worktreesDir]: "/work/.t3/worktrees",
+          [config.baseDir]: "/work/.agent-platform",
+          [config.worktreesDir]: "/work/.agent-platform/worktrees",
         },
       });
       const mountInfo = [
@@ -564,7 +564,7 @@ describe("host mount parsers", () => {
       "60 48 7:0 / /snap/core/1 ro,nodev - squashfs /dev/loop0 ro",
       "62 48 8:16 / /mnt/readonly ro,relatime - ext4 /dev/sdb1 ro",
       "67 48 252:4 / /work rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
-      "395 48 252:4 /.t3 /home/theo/.t3 rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
+      "395 48 252:4 /.agent-platform /home/theo/.agent-platform rw,noatime - xfs /dev/mapper/ubuntu--vg-work rw",
       "410 48 0:45 / /run/media/theo/My\\040Drive rw,relatime - exfat /dev/sdc1 rw",
       "420 48 0:51 /@ /mnt/btrfs rw,relatime - btrfs /dev/nvme1n1p1 rw",
       "421 48 0:52 /@home /mnt/btrfs/home rw,relatime - btrfs /dev/nvme1n1p1 rw",
@@ -574,7 +574,7 @@ describe("host mount parsers", () => {
     ].join("\n");
 
     expect(
-      HostResources.parseLinuxMounts(mountInfo, ["/home/theo/.t3", "/home/theo/.t3/worktrees"]),
+      HostResources.parseLinuxMounts(mountInfo, ["/home/theo/.agent-platform", "/home/theo/.agent-platform/worktrees"]),
     ).toEqual([
       { mount: "/", isT3Storage: false },
       { mount: "/work", isT3Storage: true },
@@ -597,7 +597,7 @@ describe("host mount parsers", () => {
 
     expect(
       HostResources.parseDarwinMounts(mountOutput, [
-        "/System/Volumes/Data/Users/theo/.t3",
+        "/System/Volumes/Data/Users/theo/.agent-platform",
         "/Volumes/Samsung T7/worktrees",
       ]),
     ).toEqual([
@@ -714,7 +714,7 @@ describe("pressure levels", () => {
 });
 
 describe("HostResources pressure on Linux", () => {
-  const scope = "/agents/owned/t3code-claude-0123abcd.scope";
+  const scope = "/agents/owned/agent-platform-claude-0123abcd.scope";
   const pressured = (
     overrides: Record<string, ReadonlyArray<string>>,
     probes: ReturnType<typeof makeHostProbes> = makeHostProbes(),

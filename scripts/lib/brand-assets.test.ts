@@ -16,7 +16,7 @@ describe("web brand assets", () => {
 
   it("emits every required web icon and manifest override", () => {
     const overrides = resolveWebIconOverrides("production", "/tmp/agent-platform-web");
-    expect(overrides.map((item) => item.targetRelativePath)).toEqual([
+    expect(overrides.map((item) => item.targetPath)).toEqual([
       "/tmp/agent-platform-web/favicon.svg",
       "/tmp/agent-platform-web/favicon.ico",
       "/tmp/agent-platform-web/favicon-16x16.png",

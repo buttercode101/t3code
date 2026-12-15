@@ -77,7 +77,7 @@ export function resolveWebAssetBrandForChannel(channel: WebAssetChannel): WebAss
 
 export interface WebIconOverride {
   readonly sourceRelativePath: string;
-  readonly targetRelativePath: string;
+  readonly targetPath: string;
 }
 
 export function resolveWebIconOverrides(
@@ -119,6 +119,6 @@ export function resolveWebIconOverrides(
 
   return assets[brand].map(({ sourceRelativePath, fileName }) => ({
     sourceRelativePath,
-    targetRelativePath: `${targetDirectory}/${fileName}`,
+    targetPath: `${targetDirectory}/${fileName}`,
   }));
 }
