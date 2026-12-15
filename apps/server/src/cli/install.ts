@@ -292,7 +292,7 @@ const isForegroundPs = (output: string) => {
 };
 
 /**
- * A background job (`npx agent-platform serve &`) that reads the terminal is stopped by the shell, so only
+ * A background job (`npx @buttercode/agent-platform serve &`) that reads the terminal is stopped by the shell, so only
  * the terminal's foreground process group may prompt. Unknown counts as background.
  */
 export const inTerminalForeground = Effect.gen(function* () {
