@@ -106,7 +106,7 @@ const ownsLauncher = Effect.fn("cli.uninstall.owns_launcher")(function* (
 });
 
 /**
- * Launchers recorded in `runtime/launchers` by the install scripts and `t3 install` that still
+ * Launchers recorded in `runtime/launchers` by the install scripts and `agent-platform install` that still
  * point into this home's runtime/versions. npx can run a different version than the installed
  * one, so the launcher this process started from does not always name them.
  */
@@ -137,7 +137,7 @@ const findUnrecordedLaunchers = Effect.fn("cli.uninstall.find_unrecorded_launche
   const environment = yield* HostProcess.Environment;
   const home = yield* HostProcess.HomeDirectory;
   const candidates = [
-    // Resolved as `t3 install` resolves it.
+    // Resolved as `agent-platform install` resolves it.
     path.resolve(environment["AGENT_PLATFORM_INSTALL_BIN_DIR"]?.trim() || path.join(home, ".local", "bin")),
     // A relative PATH entry names a different folder in every working directory.
     ...(environment["PATH"] ?? environment["Path"] ?? "")
@@ -352,6 +352,6 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
     }
   }
   yield* Console.log("");
-  yield* Console.log("t3 is uninstalled. Thanks for trying Agent Platform.");
+  yield* Console.log("Agent Platform is uninstalled. Thanks for trying Agent Platform.");
   yield* logLeftService(plan);
 });
