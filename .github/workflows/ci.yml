@@ -738,7 +738,7 @@ jobs:
         release_smoke,
       ]
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Require every job to pass
         env:
