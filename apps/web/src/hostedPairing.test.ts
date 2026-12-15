@@ -12,6 +12,7 @@ import {
 describe("hostedPairing", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it("uses the desktop's explicitly bundled hosted origin when present", () => {
