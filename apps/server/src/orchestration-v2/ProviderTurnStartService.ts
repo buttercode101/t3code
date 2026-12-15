@@ -37,6 +37,7 @@ import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
+import * as Config from "effect/Config";
 import * as EffectAcpErrors from "effect-acp/errors";
 
 import * as ServerConfig from "../config.ts";
@@ -3384,6 +3385,21 @@ export const layer: Layer.Layer<
       });
     });
 
+    const configuredMaxConcurrentTurns = yield* Config.Number("AGENT_PLATFORM_MAX_CONCURRENT_TURNS").pipe(
+      Config.withDefault(4),
+    );
+    const maxConcurrentTurns = Math.min(16, Math.max(1, Math.floor(configuredMaxConcurrentTurns)));
+    if (maxConcurrentTurns !== configuredMaxConcurrentTurns) {
+      yield* Effect.logWarning("clamping Agent Platform concurrent turn limit", {
+        configured: configuredMaxConcurrentTurns,
+        effective: maxConcurrentTurns,
+        minimum: 1,
+        maximum: 16,
+      });
+    }
+    // A single global admission semaphore keeps sustained provider concurrency bounded on modest hosts.
+    const turnAdmission = yield* Semaphore.make(maxConcurrentTurns);
+
     const startWithWorkspaceLease: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
       "ProviderTurnStartService.start",
     )(
@@ -3461,7 +3477,7 @@ export const layer: Layer.Layer<
         );
       },
       (effect, input) =>
-        effect.pipe(
+        turnAdmission.withPermits(1)(effect).pipe(
           Effect.mapError((cause) =>
             isProviderTurnStartError(cause)
               ? cause
