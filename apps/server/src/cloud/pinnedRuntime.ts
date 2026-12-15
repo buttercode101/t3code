@@ -798,7 +798,7 @@ export const recordPinnedRuntimeLauncher = Effect.fn("cloud.pinned_runtime.recor
   },
 );
 
-/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/t3[.exe]`. */
+/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/agent-platform[.exe]`. */
 export function isVersionExecutable(
   path: Path.Path,
   versionsDir: string,
