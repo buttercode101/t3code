@@ -6,7 +6,9 @@ import { loadAgentPlatformEnv } from "../../scripts/lib/agent-platform-env.ts";
 type AppVariant = "development" | "preview" | "production";
 
 const repoEnv = loadAgentPlatformEnv();
-Object.assign(process.env, repoEnv);
+for (const [key, value] of Object.entries(repoEnv)) {
+  if (value !== undefined) process.env[key] = value;
+}
 // Expo's TypeScript setup otherwise installs `typescript` on every start; we typecheck with tsrs.
 process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
 
