@@ -11,7 +11,13 @@ export interface HostedPairingRequest {
 export type HostedAppChannel = "latest" | "nightly";
 
 export function configuredHostedAppUrl(): string {
-  return import.meta.env.VITE_HOSTED_APP_URL?.trim() || DEFAULT_HOSTED_APP_URL;
+  const configured = import.meta.env.VITE_HOSTED_APP_URL?.trim();
+  if (configured) return configured;
+  if (typeof window !== "undefined") {
+    const desktopConfigured = window.desktopBridge?.connectConfig?.hostedAppUrl?.trim();
+    if (desktopConfigured) return desktopConfigured;
+  }
+  return DEFAULT_HOSTED_APP_URL;
 }
 
 function configuredBackendUrl(): string {
@@ -32,7 +38,7 @@ function originFromUrl(value: string): string | null {
 }
 
 export function isHostedStaticApp(url?: URL): boolean {
-  if (configuredBackendUrl()) {
+  if (configuredBackendUrl() || !configuredHostedAppUrl()) {
     return false;
   }
 
@@ -73,7 +79,11 @@ export function buildHostedPairingUrl(input: {
   readonly token: string;
   readonly label?: string | null;
 }): string {
-  const url = new URL("/pair", configuredHostedAppUrl());
+  const hostedAppUrl = configuredHostedAppUrl();
+  if (!hostedAppUrl) {
+    throw new Error("Hosted pairing is disabled until Agent Platform operates its own hosted service.");
+  }
+  const url = new URL("/pair", hostedAppUrl);
   url.searchParams.set("host", input.host);
 
   const label = input.label?.trim();
@@ -87,7 +97,11 @@ export function buildHostedPairingUrl(input: {
 export function buildHostedChannelSelectionUrl(input: {
   readonly channel: HostedAppChannel;
 }): string {
-  const url = new URL("/__t3code/channel", configuredHostedAppUrl());
+  const hostedAppUrl = configuredHostedAppUrl();
+  if (!hostedAppUrl) {
+    throw new Error("Hosted channel selection is disabled until Agent Platform operates its own hosted service.");
+  }
+  const url = new URL("/__agent-platform/channel", hostedAppUrl);
   url.searchParams.set("channel", input.channel);
   return url.toString();
 }

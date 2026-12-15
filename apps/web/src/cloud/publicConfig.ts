@@ -10,7 +10,7 @@ import { isHostedStaticApp } from "../hostedPairing";
 export class CloudPublicConfigMissingError extends Schema.TaggedError<CloudPublicConfigMissingError>()(
   "CloudPublicConfigMissingError",
   {
-    key: Schema.Literal("T3CODE_CLERK_JWT_TEMPLATE"),
+    key: Schema.Literal("AGENT_PLATFORM_CLERK_JWT_TEMPLATE"),
   },
 ) {
   override get message(): string {
@@ -22,6 +22,7 @@ export interface CloudPublicConfig {
   readonly clerkPublishableKey: string | null;
   readonly clerkJwtTemplate: string | null;
   readonly relayUrl: string | null;
+  readonly hostedAppUrl: string | null;
   readonly relayTracing: {
     readonly tracesUrl: string | null;
     readonly tracesDataset: string | null;
@@ -45,14 +46,15 @@ function normalizeSecureUrl(value: string): string | null {
 function resolveConnectConfig() {
   const clerkPublishableKey = trimNonEmpty(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
   const clerkJwtTemplate = trimNonEmpty(import.meta.env.VITE_CLERK_JWT_TEMPLATE);
-  const relayUrl = trimNonEmpty(import.meta.env.VITE_T3CODE_RELAY_URL);
+  const relayUrl = trimNonEmpty(import.meta.env.VITE_AGENT_PLATFORM_RELAY_URL);
+  const hostedAppUrl = trimNonEmpty(import.meta.env.VITE_HOSTED_APP_URL);
 
-  // Keep each deployment's Clerk identity and relay together, even with a partial override.
-  if (!clerkPublishableKey && !clerkJwtTemplate && !relayUrl && typeof window !== "undefined") {
+  // Keep each deployment's identity, relay and approval origin together, even with a partial override.
+  if (!clerkPublishableKey && !clerkJwtTemplate && !relayUrl && !hostedAppUrl && typeof window !== "undefined") {
     const bundled = window.desktopBridge?.connectConfig;
     if (bundled) return bundled;
   }
-  return { clerkPublishableKey, clerkJwtTemplate, relayUrl };
+  return { clerkPublishableKey, clerkJwtTemplate, relayUrl, hostedAppUrl };
 }
 
 export function resolveCloudPublicConfig(): CloudPublicConfig {
@@ -105,7 +107,7 @@ export function resolveRelayTracingConfig() {
 }
 
 export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boolean {
-  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
+  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl || !config.hostedAppUrl) {
     return false;
   }
 
@@ -138,7 +140,7 @@ export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boole
 export function resolveRelayClerkTokenOptions() {
   const { clerkJwtTemplate } = resolveCloudPublicConfig();
   if (!clerkJwtTemplate) {
-    throw new CloudPublicConfigMissingError({ key: "T3CODE_CLERK_JWT_TEMPLATE" });
+    throw new CloudPublicConfigMissingError({ key: "AGENT_PLATFORM_CLERK_JWT_TEMPLATE" });
   }
   return relayClerkTokenOptions(clerkJwtTemplate);
 }

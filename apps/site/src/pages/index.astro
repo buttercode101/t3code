@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout active="home">
+  <section class="container page-hero">
+    <span class="eyebrow">A different standard for agent orchestration</span>
+    <h1>More agents.<br /><span style="color:var(--green)">Less chaos.</span></h1>
+    <p class="lead">A control plane for serious agent work. Coordinate independent coding sessions, keep resource use bounded, and stay in control from desktop or mobile.</p>
+    <div class="button-row">
+      <a class="button primary" href="/product">Explore the product <span aria-hidden="true">↗</span></a>
+      <a class="button secondary" href="/downloads">Desktop and mobile builds <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="status-line" style="margin-top:25px"><span class="status-dot"></span> In active development · Not yet a public release</div>
+  </section>
+  <section class="container" style="padding-bottom:100px">
+    <div class="preview-shell" aria-label="Illustrative agent workspace preview">
+      <div class="preview-top"><span>WORKSPACE / OVERVIEW</span><span class="preview-dots"><i></i><i></i><i></i></span></div>
+      <div class="preview-body">
+        <aside class="preview-side"><b>WORKSPACE</b><span>Overview</span><span>Agent sessions</span><span>Worktrees</span><span>Resource policy</span><span>Environments</span></aside>
+        <div class="preview-main">
+          <div class="preview-main-head"><span>Agent sessions</span><small>ILLUSTRATIVE UI · SAMPLE DATA</small></div>
+          <div class="preview-agent"><div>Runtime hardening<small>Isolated worktree · Local environment</small></div><em>RUNNING</em></div>
+          <div class="preview-agent"><div>Mobile control surface<small>Remote environment · Approval required</small></div><em>AWAITING APPROVAL</em></div>
+          <div class="preview-agent"><div>Marketing experience<small>Preview build · Website</small></div><em>IN REVIEW</em></div>
+          <div class="preview-foot"><span>Resource policy <strong>ENFORCEMENT IN DEVELOPMENT</strong></span><span>Event stream <strong>BOUNDED BY DESIGN</strong></span></div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:10px;color:var(--dim);margin:10px 2px 0">Illustrative interface concept. This is not a live operational dashboard or a claim that these sample sessions are running.</p>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">The engineering priorities</span><h2 style="margin-top:17px">Built around the<br />failure modes.</h2></div><p>Agent tools should become more dependable as workloads grow, not less. The system is being built around the constraints that demos tend to ignore.</p></div>
+      <div class="grid-3">
+        <article class="feature"><span class="num">01 / RESOURCE BOUNDS</span><h3>Predictable by design</h3><p>Explicit budgets for memory, CPU, processes, concurrency and retained history. Limits must be enforced by the runtime, not just displayed in the interface.</p></article>
+        <article class="feature"><span class="num">02 / ORCHESTRATION</span><h3>Events with discipline</h3><p>Bounded queues, coalesced telemetry, recoverable state transitions and completion handling that does not wait on a slow client.</p></article>
+        <article class="feature"><span class="num">03 / USER CONTROL</span><h3>Permission before power</h3><p>Visible credentials, scoped access, explicit approvals and an auditable trail. No silent credential discovery or blanket permissions.</p></article>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container section-head"><div><span class="eyebrow">One system, three surfaces</span><h2 style="margin-top:17px">Work where you are.</h2></div><p>Desktop execution, mobile supervision and a web control plane share the same contracts and operational state.</p></div>
+    <div class="container grid-3">
+      <article class="feature"><span class="num">DESKTOP</span><h3>Build locally</h3><p>Isolated workspaces, terminals, diffs, approvals and native integrations with supervised helper processes.</p></article>
+      <article class="feature"><span class="num">MOBILE</span><h3>Stay connected</h3><p>Remote monitoring, safe approvals, session inspection and recovery that clearly handles reconnects and stale state.</p></article>
+      <article class="feature"><span class="num">WEB</span><h3>Understand the system</h3><p>Clear product documentation, platform status, release notes and an honest view of what is ready.</p></article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container section-head"><div><span class="eyebrow">No borrowed promises</span><h2 style="margin-top:17px">Proof before claims.</h2></div><div><p>We publish capabilities as they become implemented, tested and released. No invented performance figures. No roadmap items presented as working features.</p><div class="button-row"><a class="button primary" href="/product">Read the product direction ↗</a></div></div></div>
+  </section>
+</BaseLayout>

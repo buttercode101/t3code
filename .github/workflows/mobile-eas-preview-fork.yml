@@ -144,7 +144,7 @@ jobs:
     env:
       APP_VARIANT: preview
       NODE_OPTIONS: --max-old-space-size=8192
-      MOBILE_VERSION_POLICY: fingerprint
+      AGENT_PLATFORM_MOBILE_VERSION_POLICY: fingerprint
     steps:
       - name: Confirm the PR is still open
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
@@ -238,9 +238,9 @@ jobs:
           import { appendFileSync, readFileSync } from "node:fs";
           import { parseEnv } from "node:util";
           const env = parseEnv(readFileSync(".env.local", "utf8"));
-          const googleServicesFile = env.T3CODE_ANDROID_GOOGLE_SERVICES_FILE;
+          const googleServicesFile = env.AGENT_PLATFORM_ANDROID_GOOGLE_SERVICES_FILE;
           if (googleServicesFile) {
-            appendFileSync(process.env.GITHUB_ENV, `T3CODE_ANDROID_GOOGLE_SERVICES_FILE=${googleServicesFile}\n`);
+            appendFileSync(process.env.GITHUB_ENV, `AGENT_PLATFORM_ANDROID_GOOGLE_SERVICES_FILE=${googleServicesFile}\n`);
           }
           NODE
 
@@ -256,13 +256,14 @@ jobs:
           echo "fingerprint=$hash" >> "$GITHUB_OUTPUT"
           tag="mobile-ios-preview-build/$hash"
           link=""
+          read -r expo_owner expo_slug < <(npx expo config --json | jq -er '[.owner, .slug] | @tsv')
           if git fetch --quiet origin "refs/tags/$tag:refs/tags/$tag" 2>/dev/null; then
             link="$(git tag -l --format='%(contents)' "$tag" | node "$GITHUB_WORKSPACE/.trusted/.github/scripts/mobile-ios-preview-record.cjs" read)"
           fi
           if [ -z "$link" ]; then
             link="$(eas build:list --platform ios --build-profile preview:dev --runtime-version "$hash" --status finished --limit 5 --json --non-interactive \
               | sed -n '/^\[/,$p' \
-              | jq -r --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '[.[] | select((.expirationDate // "9999") > $now)][0] | select(. != null) | "https://expo.dev/accounts/pingdotgg/projects/t3-code/builds/\(.id)"')"
+              | jq -r --arg owner "$expo_owner" --arg slug "$expo_slug" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '[.[] | select((.expirationDate // "9999") > $now)][0] | select(. != null) | "https://expo.dev/accounts/\($owner)/projects/\($slug)/builds/\(.id)"')"
           fi
           echo "link=$link" >> "$GITHUB_OUTPUT"
           if [ -z "$link" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; fi
@@ -293,12 +294,13 @@ jobs:
           echo "fingerprint=$hash" >> "$GITHUB_OUTPUT"
           tag="mobile-android-preview-build/$hash"
           link=""
+          read -r expo_owner expo_slug < <(npx expo config --json | jq -er '[.owner, .slug] | @tsv')
           if git fetch --quiet origin "refs/tags/$tag:refs/tags/$tag" 2>/dev/null; then
             link="$(git tag -l --format='%(contents:subject)' "$tag")"
           else
             link="$(eas build:list --platform android --build-profile preview:dev --runtime-version "$hash" --status finished --limit 5 --json --non-interactive \
               | sed -n '/^\[/,$p' \
-              | jq -r --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '[.[] | select((.expirationDate // "9999") > $now)][0] | select(. != null) | "https://expo.dev/accounts/pingdotgg/projects/t3-code/builds/\(.id)"')"
+              | jq -r --arg owner "$expo_owner" --arg slug "$expo_slug" --arg now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '[.[] | select((.expirationDate // "9999") > $now)][0] | select(. != null) | "https://expo.dev/accounts/\($owner)/projects/\($slug)/builds/\(.id)"')"
           fi
           echo "link=$link" >> "$GITHUB_OUTPUT"
           if [ -z "$link" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; fi
@@ -335,7 +337,7 @@ jobs:
     env:
       APP_VARIANT: preview
       NODE_OPTIONS: --max-old-space-size=8192
-      MOBILE_VERSION_POLICY: fingerprint
+      AGENT_PLATFORM_MOBILE_VERSION_POLICY: fingerprint
       FINGERPRINT: ${{ needs.preview.outputs.fingerprint }}
       # Phones only: emulators use the development client from the native-client cache.
       ORG_GRADLE_PROJECT_reactNativeArchitectures: armeabi-v7a,arm64-v8a
@@ -380,7 +382,7 @@ jobs:
           profile: preview:dev
           environment: preview
           expo-token: ${{ secrets.EXPO_PREVIEW_TOKEN }}
-          output: ${{ runner.temp }}/t3code-preview.apk
+          output: ${{ runner.temp }}/agent-platform-preview.apk
           cache: "false"
 
       - id: build
@@ -390,7 +392,7 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_PREVIEW_TOKEN }}
         run: |
-          eas upload --platform android --build-path "$RUNNER_TEMP/t3code-preview.apk" --fingerprint "$FINGERPRINT" --non-interactive --json | tee "$RUNNER_TEMP/upload.json"
+          eas upload --platform android --build-path "$RUNNER_TEMP/agent-platform-preview.apk" --fingerprint "$FINGERPRINT" --non-interactive --json | tee "$RUNNER_TEMP/upload.json"
           link="$(sed -n '/^{/,$p' "$RUNNER_TEMP/upload.json" | jq -r '.url // empty')"
           if [ -z "$link" ]; then
             echo "::error::eas upload returned no install link"
@@ -414,7 +416,7 @@ jobs:
     env:
       APP_VARIANT: preview
       NODE_OPTIONS: --max-old-space-size=8192
-      MOBILE_VERSION_POLICY: fingerprint
+      AGENT_PLATFORM_MOBILE_VERSION_POLICY: fingerprint
       FINGERPRINT: ${{ needs.preview.outputs.ios_fingerprint }}
     steps:
       - name: Confirm the PR is still open
@@ -457,7 +459,7 @@ jobs:
           profile: preview:dev
           environment: preview
           expo-token: ${{ secrets.EXPO_PREVIEW_TOKEN }}
-          output: ${{ runner.temp }}/t3code-preview.ipa
+          output: ${{ runner.temp }}/agent-platform-preview.ipa
           cache: "false"
 
       - id: build
@@ -467,7 +469,7 @@ jobs:
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_PREVIEW_TOKEN }}
         run: |
-          eas upload --platform ios --build-path "$RUNNER_TEMP/t3code-preview.ipa" --fingerprint "$FINGERPRINT" --non-interactive --json | tee "$RUNNER_TEMP/upload.json"
+          eas upload --platform ios --build-path "$RUNNER_TEMP/agent-platform-preview.ipa" --fingerprint "$FINGERPRINT" --non-interactive --json | tee "$RUNNER_TEMP/upload.json"
           link="$(sed -n '/^{/,$p' "$RUNNER_TEMP/upload.json" | jq -r '.url // empty')"
           if [ -z "$link" ]; then
             echo "::error::eas upload returned no install link"

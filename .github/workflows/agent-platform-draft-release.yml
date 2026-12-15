@@ -1,0 +1,142 @@
+name: Agent Platform Draft Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Preview version tag, for example 0.1.0-preview.1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: agent-platform-draft-release
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    name: Assemble verified preview artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: README.md
+          sparse-checkout-cone-mode: false
+
+      - name: Find successful preview build for this exact commit
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "$BRANCH" != "buttercode/resource-disciplined-runtime" ]]; then
+            echo "Draft releases can only be assembled from the independent working branch." >&2
+            exit 1
+          fi
+          runs="$(gh run list --workflow agent-platform-preview-builds.yml --branch "$BRANCH" --limit 30 --json databaseId,headSha,status,conclusion,number)"
+          match="$(jq -c --arg sha "$EXPECTED_SHA" '[.[] | select(.headSha == $sha and .status == "completed" and .conclusion == "success")] | first // empty' <<< "$runs")"
+          if [[ -z "$match" ]]; then
+            echo "No fully successful preview build exists for commit $EXPECTED_SHA. Build desktop, Android and Linux CLI artifacts first." >&2
+            exit 1
+          fi
+          run_id="$(jq -r '.databaseId' <<< "$match")"
+          run_number="$(jq -r '.number' <<< "$match")"
+          expected_version="0.1.0-preview.$run_number"
+          if [[ "$VERSION" != "$expected_version" ]]; then
+            echo "Version $VERSION does not match the verified build version $expected_version." >&2
+            exit 1
+          fi
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "run_number=$run_number" >> "$GITHUB_OUTPUT"
+          echo "Using successful preview build $run_id ($expected_version) for $EXPECTED_SHA."
+
+      - name: Validate release version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [[ ! "$VERSION" =~ ^0\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]]; then
+            echo "Use a preview version such as 0.1.0-preview.1." >&2
+            exit 1
+          fi
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists; refusing to overwrite it." >&2
+            exit 1
+          fi
+
+      - name: Download Linux desktop preview
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agent-platform-linux-x64-preview
+          run-id: ${{ steps.build.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets/linux
+
+      - name: Download Linux VPS CLI preview
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agent-platform-linux-cli-preview
+          run-id: ${{ steps.build.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets/cli
+
+      - name: Download Android preview APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agent-platform-android-preview-apk
+          run-id: ${{ steps.build.outputs.run_id }}
+          github-token: ${{ github.token }}
+          path: release-assets/android
+
+      - name: Verify and checksum release assets
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          test "$(find release-assets/linux -type f -name '*.AppImage' | wc -l)" -ge 1
+          test -s release-assets/android/app-debug.apk
+          cli_archive="release-assets/cli/agent-platform-$VERSION-linux-x64.tar.gz"
+          test -s "$cli_archive"
+          cp release-assets/android/app-debug.apk "release-assets/Agent-Platform-Android-$VERSION-debug.apk"
+          cp "$cli_archive" "release-assets/Agent-Platform-CLI-Linux-x64-$VERSION.tar.gz"
+          find release-assets/linux -type f -name '*.AppImage' -exec cp {} release-assets/ \;
+          rm -rf release-assets/linux release-assets/android release-assets/cli
+          (
+            cd release-assets
+            sha256sum ./* > SHA256SUMS
+          )
+          find release-assets -maxdepth 1 -type f -printf '%f %s bytes\n'
+
+      - name: Create draft preview release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          BUILD_RUN_ID: ${{ steps.build.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<EOF
+          ## Agent Platform $VERSION
+
+          Internal preview artifacts built from commit $GITHUB_SHA.
+
+          - Linux AppImage: unsigned development preview.
+          - Linux CLI archive: self-contained VPS / headless runtime preview, smoke-tested before upload.
+          - Android APK: debug-signed preview build.
+          - SHA256SUMS: checksums for all attached binaries.
+
+          These artifacts are for testing only. They are not signed production releases, and hosted authentication / managed relay are not available.
+          Build evidence: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$BUILD_RUN_ID
+          EOF
+          gh release create "v$VERSION" release-assets/* \
+            --title "Agent Platform $VERSION" \
+            --notes-file release-notes.md \
+            --draft \
+            --prerelease \
+            --target "$GITHUB_SHA"

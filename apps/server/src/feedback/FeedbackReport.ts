@@ -12,7 +12,7 @@ export const FEEDBACK_TRACE_TURNS = 5;
 
 const reportFields = {
   kind: AgentFeedbackKind,
-  subject: Schema.String.annotate({ description: "T3 tool name, `t3` command, or `general`." }),
+  subject: Schema.String.annotate({ description: "T3 tool name, `agent-platform` command, or `general`." }),
   expected: FeedbackText,
   actual: FeedbackText,
   workaround: FeedbackText.annotate({ description: "What you did instead, or empty." }),
@@ -64,7 +64,7 @@ export const FeedbackSubmitResult = Schema.Struct({
 export const FEEDBACK_AWAITING_APPROVAL_NOTE =
   "The user sees this report in a card and chooses there whether to send it and whether to include the conversation. Nothing is sent until they do, and you will not learn their choice. Do not wait for it or send it another way. Call again only if the user asks to change it; that shows a new card.";
 
-/** What `t3_feedback` answers for a requested report: shown to the user, not yet sent. */
+/** What `agent-platform_feedback` answers for a requested report: shown to the user, not yet sent. */
 export const FeedbackAwaitingApproval = Schema.Struct({
   status: Schema.Literal("awaiting_approval"),
   note: Schema.String,
@@ -72,7 +72,7 @@ export const FeedbackAwaitingApproval = Schema.Struct({
 export type FeedbackAwaitingApproval = typeof FeedbackAwaitingApproval.Type;
 
 export const FEEDBACK_OFF_MESSAGE =
-  "Agent feedback is off. Turn it on in T3 Code under Settings > Labs, then try again.";
+  "Agent feedback is off. Turn it on in Agent Platform under Settings > Labs, then try again.";
 
 export class FeedbackOffError extends Schema.TaggedError<FeedbackOffError>()(
   "FeedbackOffError",
@@ -87,7 +87,7 @@ export type FeedbackSource = "mcp" | "cli";
 
 // Requested reports count when their card is shown, unprompted ones when stored.
 export const MAX_REPORTS_PER_TURN = 3;
-// Reports from no turn, such as `t3 feedback`, have no turn to count in.
+// Reports from no turn, such as `agent-platform feedback`, have no turn to count in.
 export const MAX_REPORTS_OUTSIDE_TURNS_PER_HOUR = 10;
 
 // One machine sends a problem (a subject and the failed call it follows) once in this long, so a
@@ -130,110 +130,110 @@ export class FeedbackStorageError extends Schema.TaggedError<FeedbackStorageErro
   }
 }
 
-/** The MCP client label `t3 feedback` signs in with, so its reports count as `cli`. */
-export const FEEDBACK_CLI_CLIENT_LABEL = "t3 feedback cli";
+/** The MCP client label `agent-platform feedback` signs in with, so its reports count as `cli`. */
+export const FEEDBACK_CLI_CLIENT_LABEL = "agent-platform feedback cli";
 
-/** Listed `t3` command paths a report may name. */
-const T3_CLI_COMMANDS: ReadonlyArray<string> = [
+/** Listed `agent-platform` command paths a report may name. */
+const AGENT_PLATFORM_CLI_COMMANDS: ReadonlyArray<string> = [
   "t3",
-  "t3 help",
-  "t3 serve",
-  "t3 app",
-  "t3 pair",
-  "t3 auth",
-  "t3 auth connect-device",
-  "t3 auth connect-device approve",
-  "t3 auth connect-device list",
-  "t3 auth connect-device revoke",
-  "t3 auth pairing",
-  "t3 auth pairing create",
-  "t3 auth pairing list",
-  "t3 auth pairing revoke",
-  "t3 auth session",
-  "t3 auth session issue",
-  "t3 auth session list",
-  "t3 auth session revoke",
-  "t3 environment",
-  "t3 environment name",
-  "t3 environment link",
-  "t3 environment list",
-  "t3 environment unlink",
-  "t3 browser",
-  "t3 browser setup",
-  "t3 project",
-  "t3 project add",
-  "t3 project remove",
-  "t3 project rename",
-  "t3 thread",
-  "t3 thread list",
-  "t3 thread start",
-  "t3 thread send",
-  "t3 thread show",
-  "t3 thread configure",
-  "t3 feedback",
-  "t3 feedback list",
-  "t3 workflow",
-  "t3 workflow start",
-  "t3 workflow list",
-  "t3 workflow show",
-  "t3 workflow resume",
-  "t3 workflow cancel",
-  "t3 workflow signal",
-  "t3 workflow withdraw",
-  "t3 workflow questions",
-  "t3 workflow hooks",
-  "t3 workflow store",
-  "t3 workflow store list",
-  "t3 workflow store set",
-  "t3 workflow store delete",
-  "t3 up",
-  "t3 status",
-  "t3 service",
-  "t3 service install",
-  "t3 service restart",
-  "t3 service uninstall",
-  "t3 service status",
-  "t3 service protect",
-  "t3 update",
-  "t3 install",
-  "t3 uninstall",
-  "t3 theme",
-  "t3 theme set",
-  "t3 theme clear",
-  "t3 theme show",
-  "t3 trace",
-  "t3 trace summary",
-  "t3 doctor",
-  "t3 policy",
-  "t3 policy show",
-  "t3 policy check",
-  "t3 policy templates",
-  "t3 policy settings",
-  "t3 triage",
-  "t3 connect",
-  "t3 connect link",
-  "t3 connect login",
-  "t3 connect logout",
-  "t3 connect publish",
-  "t3 connect request",
-  "t3 connect request status",
-  "t3 connect request cancel",
-  "t3 connect status",
-  "t3 connect unlink",
+  "agent-platform help",
+  "agent-platform serve",
+  "agent-platform app",
+  "agent-platform pair",
+  "agent-platform auth",
+  "agent-platform auth connect-device",
+  "agent-platform auth connect-device approve",
+  "agent-platform auth connect-device list",
+  "agent-platform auth connect-device revoke",
+  "agent-platform auth pairing",
+  "agent-platform auth pairing create",
+  "agent-platform auth pairing list",
+  "agent-platform auth pairing revoke",
+  "agent-platform auth session",
+  "agent-platform auth session issue",
+  "agent-platform auth session list",
+  "agent-platform auth session revoke",
+  "agent-platform environment",
+  "agent-platform environment name",
+  "agent-platform environment link",
+  "agent-platform environment list",
+  "agent-platform environment unlink",
+  "agent-platform browser",
+  "agent-platform browser setup",
+  "agent-platform project",
+  "agent-platform project add",
+  "agent-platform project remove",
+  "agent-platform project rename",
+  "agent-platform thread",
+  "agent-platform thread list",
+  "agent-platform thread start",
+  "agent-platform thread send",
+  "agent-platform thread show",
+  "agent-platform thread configure",
+  "agent-platform feedback",
+  "agent-platform feedback list",
+  "agent-platform workflow",
+  "agent-platform workflow start",
+  "agent-platform workflow list",
+  "agent-platform workflow show",
+  "agent-platform workflow resume",
+  "agent-platform workflow cancel",
+  "agent-platform workflow signal",
+  "agent-platform workflow withdraw",
+  "agent-platform workflow questions",
+  "agent-platform workflow hooks",
+  "agent-platform workflow store",
+  "agent-platform workflow store list",
+  "agent-platform workflow store set",
+  "agent-platform workflow store delete",
+  "agent-platform up",
+  "agent-platform status",
+  "agent-platform service",
+  "agent-platform service install",
+  "agent-platform service restart",
+  "agent-platform service uninstall",
+  "agent-platform service status",
+  "agent-platform service protect",
+  "agent-platform update",
+  "agent-platform install",
+  "agent-platform uninstall",
+  "agent-platform theme",
+  "agent-platform theme set",
+  "agent-platform theme clear",
+  "agent-platform theme show",
+  "agent-platform trace",
+  "agent-platform trace summary",
+  "agent-platform doctor",
+  "agent-platform policy",
+  "agent-platform policy show",
+  "agent-platform policy check",
+  "agent-platform policy templates",
+  "agent-platform policy settings",
+  "agent-platform triage",
+  "agent-platform connect",
+  "agent-platform connect link",
+  "agent-platform connect login",
+  "agent-platform connect logout",
+  "agent-platform connect publish",
+  "agent-platform connect request",
+  "agent-platform connect request status",
+  "agent-platform connect request cancel",
+  "agent-platform connect status",
+  "agent-platform connect unlink",
 ];
 
 export type FeedbackInput = typeof FeedbackInput.Type;
 export type FeedbackReport = typeof FeedbackReport.Type;
 
 // The shared resolver knows the presented tools; the prefix covers the rest, such as these.
-// Codex also registers `t3-code-direct` for T3 tools it keeps out of Code Mode.
+// Codex also registers `agent-platform-code-direct` for T3 tools it keeps out of Code Mode.
 const T3_PREFIX = /^(?:mcp[-_]{1,2})?t3[-_]?code(?:[-_]direct)?(?:_{1,2}|[.:/])/iu;
 
 /** The bare name of a registered T3 tool however a provider prefixed it, else undefined. */
 export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>) => {
   const tool = resolveT3McpToolId(name) ?? name.replace(T3_PREFIX, "");
   if (toolNames.includes(tool)) return tool;
-  // OpenCode 2 prefixes tools with `t3-code-<thread>_`, underscores and all: the longest name wins.
+  // OpenCode 2 prefixes tools with `agent-platform-code-<thread>_`, underscores and all: the longest name wins.
   if (!/^t3-code-/iu.test(name)) return undefined;
   return toolNames
     .filter((candidate) => name.endsWith(`_${candidate}`))
@@ -241,12 +241,12 @@ export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>
 };
 
 /**
- * The stored subject: a T3 tool, a `t3` command, or `general` for anything else. An agent names
+ * The stored subject: a T3 tool, a `agent-platform` command, or `general` for anything else. An agent names
  * what it had trouble with, such as a bundled CLI; refusing that loses the report, and storing it
  * would send its free text.
  */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (T3_CLI_COMMANDS.includes(subject)) return subject;
+  if (AGENT_PLATFORM_CLI_COMMANDS.includes(subject)) return subject;
   return resolveT3ToolName(subject, toolNames) ?? "general";
 };

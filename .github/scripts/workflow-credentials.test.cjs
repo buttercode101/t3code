@@ -263,7 +263,7 @@ for (const [permission, consumed] of [
 test("a version override rewrites only the app version", () => {
   const config = read("../apps/mobile/app.config.ts");
   const next = setMobileVersion(config, "9.8.7");
-  assert.match(next, /^ {2}version: repoEnv\.T3CODE_MOBILE_VERSION \?\? "9\.8\.7",$/m);
+  assert.match(next, /^ {2}version: repoEnv\.AGENT_PLATFORM_MOBILE_VERSION \?\? "9\.8\.7",$/m);
   assert.equal(setMobileVersion(next, "9.8.7"), next);
   assert.deepEqual(
     next.split("\n").filter((line, index) => line !== config.split("\n")[index]).length,
@@ -306,3 +306,21 @@ test("a release version bump rewrites only the version of each release manifest"
   );
   assert.throws(() => setReleaseVersion('{\n  "name": "x"\n}\n', "1.2.3"), /exactly one/);
 });
+
+
+for (const workflow of [
+  "workflows/mobile-eas-preview.yml",
+  "workflows/mobile-eas-preview-fork.yml",
+]) {
+  test(`the ${workflow} fallback builds its Expo URL from the configured project`, () => {
+    const source = read(workflow);
+    assert.ok(source.includes("expo config --json | jq -er"));
+    assert.ok(source.includes('--arg owner "$expo_owner" --arg slug "$expo_slug"'));
+    assert.ok(
+      source.includes(
+        String.raw`"https://expo.dev/accounts/\($owner)/projects/\($slug)/builds/\(.id)"`,
+      ),
+    );
+    assert.doesNotMatch(source, /https:\/\/expo\.dev\/\/\\\(\.id\)/);
+  });
+}

@@ -36,6 +36,7 @@ import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
+import * as Config from "effect/Config";
 import * as Semaphore from "effect/Semaphore";
 import * as EffectAcpErrors from "effect-acp/errors";
 
@@ -415,6 +416,20 @@ const startFailureMessage = (error: Error): string => {
         : error.message)
   );
 };
+
+export const DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS = 4;
+export const MAX_CONCURRENT_PROVIDER_TURNS = 16;
+
+export function normalizeMaxConcurrentProviderTurns(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS;
+  return Math.min(MAX_CONCURRENT_PROVIDER_TURNS, Math.max(1, Math.floor(value)));
+}
+
+export const makeProviderTurnAdmission = Effect.fn("makeProviderTurnAdmission")(function* (
+  configuredLimit: number,
+) {
+  return yield* Semaphore.make(normalizeMaxConcurrentProviderTurns(configuredLimit));
+});
 
 export interface ProviderTurnStartServiceV2Shape {
   readonly start: (input: {
@@ -3384,6 +3399,21 @@ export const layer: Layer.Layer<
       });
     });
 
+    const configuredMaxConcurrentTurns = yield* Config.Number("AGENT_PLATFORM_MAX_CONCURRENT_TURNS").pipe(
+      Config.withDefault(4),
+    );
+    const maxConcurrentTurns = normalizeMaxConcurrentProviderTurns(configuredMaxConcurrentTurns);
+    if (maxConcurrentTurns !== configuredMaxConcurrentTurns) {
+      yield* Effect.logWarning("clamping Agent Platform concurrent turn limit", {
+        configured: configuredMaxConcurrentTurns,
+        effective: maxConcurrentTurns,
+        minimum: 1,
+        maximum: 16,
+      });
+    }
+    // A single global admission semaphore keeps sustained provider concurrency bounded on modest hosts.
+    const turnAdmission = yield* makeProviderTurnAdmission(maxConcurrentTurns);
+
     const startWithWorkspaceLease: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
       "ProviderTurnStartService.start",
     )(
@@ -3461,7 +3491,7 @@ export const layer: Layer.Layer<
         );
       },
       (effect, input) =>
-        effect.pipe(
+        turnAdmission.withPermits(1)(effect).pipe(
           Effect.mapError((cause) =>
             isProviderTurnStartError(cause)
               ? cause

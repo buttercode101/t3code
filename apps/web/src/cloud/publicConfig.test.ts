@@ -13,10 +13,12 @@ describe("hasCloudPublicConfig", () => {
       clerkPublishableKey: `pk_live_${btoa("clerk.example.com$")}`,
       clerkJwtTemplate: "desktop",
       relayUrl: "https://relay.example.com",
+      hostedAppUrl: "https://app.example.com",
     };
     vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
     vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "");
-    vi.stubEnv("VITE_T3CODE_RELAY_URL", "");
+    vi.stubEnv("VITE_AGENT_PLATFORM_RELAY_URL", "");
+    vi.stubEnv("VITE_HOSTED_APP_URL", "");
     vi.stubGlobal("window", { desktopBridge: {} });
     expect(hasCloudPublicConfig()).toBe(false);
 
@@ -24,7 +26,7 @@ describe("hasCloudPublicConfig", () => {
     expect(resolveCloudPublicConfig()).toMatchObject(connectConfig);
     expect(hasCloudPublicConfig()).toBe(true);
 
-    vi.stubEnv("VITE_T3CODE_RELAY_URL", "https://self-hosted.example.test");
+    vi.stubEnv("VITE_AGENT_PLATFORM_RELAY_URL", "https://self-hosted.example.test");
     expect(hasCloudPublicConfig()).toBe(false);
     expect(resolveCloudPublicConfig().clerkPublishableKey).toBeNull();
 
@@ -34,13 +36,23 @@ describe("hasCloudPublicConfig", () => {
       clerkPublishableKey: "pk_test_self_hosted",
       clerkJwtTemplate: "self-hosted",
       relayUrl: "https://self-hosted.example.test",
+      hostedAppUrl: null,
     });
+    expect(hasCloudPublicConfig()).toBe(false);
+  });
+
+  it("requires an explicit hosted app origin even when Clerk and relay values exist", () => {
+    vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "pk_test_example");
+    vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "agent-platform-relay");
+    vi.stubEnv("VITE_AGENT_PLATFORM_RELAY_URL", "https://relay.example.test");
+    vi.stubEnv("VITE_HOSTED_APP_URL", "");
+    expect(hasCloudPublicConfig()).toBe(false);
   });
 
   it("rejects an insecure relay URL", () => {
     vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "pk_test_example");
     vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "t3-relay");
-    vi.stubEnv("VITE_T3CODE_RELAY_URL", "http://relay.example.test");
+    vi.stubEnv("VITE_AGENT_PLATFORM_RELAY_URL", "http://relay.example.test");
 
     expect(hasCloudPublicConfig()).toBe(false);
   });
@@ -49,7 +61,8 @@ describe("hasCloudPublicConfig", () => {
     beforeEach(() => {
       vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", `pk_live_${btoa("clerk.example.com$")}`);
       vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "t3-relay");
-      vi.stubEnv("VITE_T3CODE_RELAY_URL", "https://relay.example.test");
+      vi.stubEnv("VITE_AGENT_PLATFORM_RELAY_URL", "https://relay.example.test");
+      vi.stubEnv("VITE_HOSTED_APP_URL", "https://app.example.com");
     });
 
     it.each(["https://example.com", "https://nightly.app.example.com:443"])(

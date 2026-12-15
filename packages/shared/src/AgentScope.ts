@@ -77,7 +77,7 @@ export function trackAgentProcess(
 }
 
 export interface AgentControlGroups {
-  /** Relative to the cgroup root, such as `/user.slice/.../app-t3code-agents.slice`. */
+  /** Relative to the cgroup root, such as `/user.slice/.../app-agent-platform-agents.slice`. */
   readonly slice: string;
   readonly scopes: ReadonlyArray<{
     readonly path: string;
@@ -161,14 +161,14 @@ export function agentScopeCommand(input: {
 }): AgentScopeCommand {
   const { command, args, scope, shell = DEFAULT_SHELL } = input;
   if (scope === undefined) {
-    return { command: shell, args: ["-c", LAUNCH_SCRIPT, "t3-agent", command, ...args], shell };
+    return { command: shell, args: ["-c", LAUNCH_SCRIPT, "agent-platform-agent", command, ...args], shell };
   }
   return {
     command: shell,
     args: [
       "-c",
       SCOPED_LAUNCH_SCRIPT,
-      "t3-agent",
+      "agent-platform-agent",
       scope.runtimeDir,
       scope.systemdRun,
       "--user",

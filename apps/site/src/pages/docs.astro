@@ -1,0 +1,16 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout active="docs" title="Documentation — Agent Platform">
+  <section class="container page-hero"><span class="eyebrow">Documentation</span><h1>Understand the<br /><span style="color:var(--green)">system first.</span></h1><p class="lead">Current guides describe only the independent preview and the workflows that are actually available. Release instructions for the upstream project do not apply here.</p></section>
+  <section class="container section">
+    <div class="grid-3">
+      <article class="feature"><span class="num">GETTING STARTED</span><h3>Build from source</h3><p>Prerequisites, workspace setup, development launch and the current release limitations.</p><a href="https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/user/install.md" style="display:inline-block;margin-top:18px;color:var(--green);font-size:12px">Read install guide ↗</a></article>
+      <article class="feature"><span class="num">REMOTE CONTROL</span><h3>Pair devices</h3><p>Use direct local-network or private-network pairing. Hosted account sign-in and managed relay are not enabled.</p><a href="https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/user/remote-access.md" style="display:inline-block;margin-top:18px;color:var(--green);font-size:12px">Read remote access guide ↗</a></article>
+      <article class="feature"><span class="num">RECOVERY</span><h3>Troubleshoot pairing</h3><p>Check host availability, network reachability, device approval and safe recovery steps.</p><a href="https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/user/remote-access-troubleshooting.md" style="display:inline-block;margin-top:18px;color:var(--green);font-size:12px">Read troubleshooting guide ↗</a></article>
+    </div>
+  </section>
+  <section class="container section">
+    <div class="notice"><strong>Operator guide in progress:</strong> resource budgets, sustained-load testing, permission audit trails and production relay operations are not yet release-verified. See the <a href="https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/IMPLEMENTATION_STATUS.md" style="color:var(--green)">implementation status</a> and <a href="https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/PRODUCT_DIRECTION.md" style="color:var(--green)">product direction</a> for what is implemented versus outstanding.</div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,173 @@
+---
+const {
+  title = "Agent Platform — a calmer control plane for AI work",
+  description = "Run, supervise and recover multiple coding agents with bounded resources, clear permissions and reliable remote control.",
+  active = "home",
+} = Astro.props;
+const nav = [
+  { href: "/", label: "Overview", key: "home" },
+  { href: "/product", label: "Product", key: "product" },
+  { href: "/downloads", label: "Downloads", key: "downloads" },
+  { href: "/security", label: "Security", key: "security" },
+  { href: "/docs", label: "Docs", key: "docs" },
+  { href: "/changelog", label: "Changelog", key: "changelog" },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101310" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <div class="site-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Agent Platform home">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>Agent Platform</span>
+          <span class="brand-stage">BUILDING</span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
+          <span></span><span></span>
+        </button>
+        <nav id="primary-nav" class="nav" aria-label="Primary navigation">
+          {nav.map((item) => <a href={item.href} class:list={{ active: active === item.key }} aria-current={active === item.key ? "page" : undefined}>{item.label}</a>)}
+          <a class="nav-cta" href="/product">Explore the system <span aria-hidden="true">↗</span></a>
+        </nav>
+      </header>
+      <main><slot /></main>
+      <footer class="footer">
+        <div class="footer-top">
+          <a class="brand footer-brand" href="/">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span>Agent Platform</span>
+          </a>
+          <p>More control. Less overhead. Built for real work.</p>
+        </div>
+        <div class="footer-bottom">
+          <span>© {new Date().getFullYear()} Buttercode Systems</span>
+          <div><a href="/downloads">Downloads</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/security">Security</a><a href="https://github.com/buttercode101/t3code" target="_blank" rel="noreferrer">Engineering base (fork) ↗</a></div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>
+<style is:global>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+  :root{color-scheme:dark;--bg:#101310;--panel:#171c18;--panel2:#1d241e;--ink:#f1f2ed;--muted:#a3aaa0;--dim:#737d73;--line:#303a31;--green:#b5d5a7;--green2:#d0e6c5;--max:1160px;font-family:'DM Sans',sans-serif;font-synthesis:none;text-rendering:optimizeLegibility}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.65}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit}
+  .site-shell{min-height:100vh;overflow:hidden}
+  .topbar{height:76px;max-width:var(--max);padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.07)}
+  .brand{display:inline-flex;align-items:center;gap:11px;font-family:Manrope,sans-serif;font-weight:800;letter-spacing:-.04em;font-size:16px;white-space:nowrap}
+  .brand-mark{width:24px;height:24px;display:flex;align-items:center;justify-content:center;gap:3px;border:1px solid #50624d;border-radius:7px;padding:5px}
+  .brand-mark span{width:3px;border-radius:3px;background:var(--green);display:block}
+  .brand-mark span:nth-child(1){height:7px}.brand-mark span:nth-child(2){height:13px}.brand-mark span:nth-child(3){height:9px}
+  .brand-stage{font:600 9px 'DM Sans',sans-serif;letter-spacing:.12em;color:var(--green);border:1px solid #465443;border-radius:3px;padding:2px 5px;margin-left:2px}
+  .nav{display:flex;align-items:center;gap:27px}
+  .nav a{font-size:12px;color:var(--muted);transition:color .18s}
+  .nav a:hover,.nav a.active{color:var(--ink)}
+  .nav .nav-cta{color:#101710;background:var(--green);padding:9px 14px;border-radius:5px;font-weight:700}
+  .nav .nav-cta:hover{background:var(--green2)}
+  .menu-toggle{display:none;background:none;border:1px solid var(--line);border-radius:5px;padding:9px;color:var(--ink)}
+  .menu-toggle span{display:block;width:18px;height:1px;background:currentColor;margin:4px}
+  main{min-height:60vh}
+  .container{width:min(var(--max),100% - 56px);margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+  .eyebrow:before{content:'';width:18px;height:1px;background:var(--green)}
+  h1,h2,h3{font-family:Manrope,sans-serif;letter-spacing:-.055em;line-height:1.08;margin:0}
+  h1{font-size:clamp(44px,7.2vw,82px);font-weight:700}
+  h2{font-size:clamp(30px,4vw,48px);font-weight:700}
+  h3{font-size:20px;font-weight:700}
+  p{color:var(--muted)}
+  .lead{font-size:clamp(16px,1.7vw,19px);line-height:1.7;color:#b7beb4;max-width:620px}
+  .button-row{display:flex;flex-wrap:wrap;gap:11px;margin-top:28px}
+  .button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 17px;border-radius:5px;font-weight:700;font-size:12px;border:1px solid var(--line);transition:transform .18s,border-color .18s,background .18s}
+  .button:hover{transform:translateY(-2px);border-color:#697a64}
+  .button.primary{background:var(--green);color:#111810;border-color:var(--green)}
+  .button.secondary{background:#171c18;color:var(--ink)}
+  .section{padding:100px 0;border-top:1px solid rgba(255,255,255,.06)}
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:34px}
+  .section-head p{max-width:440px;margin:0}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .feature{padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:7px;min-height:205px}
+  .feature .num{font-size:10px;color:var(--green);letter-spacing:.12em;margin-bottom:34px;display:block}
+  .feature h3{font-size:18px;margin-bottom:10px}
+  .feature p{font-size:13px;line-height:1.7;margin:0}
+  .footer{max-width:var(--max);margin:0 auto;padding:34px 28px 24px;border-top:1px solid var(--line)}
+  .footer-top,.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .footer-top p{font-size:12px;margin:0}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.06);margin-top:25px;padding-top:18px;color:var(--dim);font-size:11px}
+  .footer-bottom div{display:flex;gap:19px;flex-wrap:wrap}
+  .footer-bottom a:hover{color:var(--ink)}
+  .page-hero{padding:92px 0 78px}
+  .page-hero h1{font-size:clamp(42px,6vw,68px);max-width:900px;margin:20px 0}
+  .page-hero .lead{max-width:700px}
+  .copy-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:70px;padding:70px 0;border-top:1px solid var(--line)}
+  .copy-grid aside{font-size:11px;letter-spacing:.12em;color:var(--green);text-transform:uppercase}
+  .copy-grid article{max-width:760px}
+  .copy-grid article h2{font-size:25px;margin:0 0 16px}
+  .copy-grid article h3{font-size:17px;margin:28px 0 8px}
+  .copy-grid article p,.copy-grid article li{font-size:14px;color:#aeb7ac}
+  .copy-grid article ul{padding-left:20px}
+  .status-line{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+  .status-dot{width:7px;height:7px;background:#c6ad71;border-radius:50%;box-shadow:0 0 0 4px #c6ad711c}
+  .preview-shell{background:#141a15;border:1px solid #39463a;border-radius:9px;padding:13px;box-shadow:0 24px 80px #0006}
+  .preview-top{height:27px;display:flex;align-items:center;justify-content:space-between;padding:0 5px 10px;color:#7d897c;font-size:9px;letter-spacing:.1em}
+  .preview-dots{display:flex;gap:5px}.preview-dots i{width:6px;height:6px;border-radius:50%;background:#657060}
+  .preview-body{display:grid;grid-template-columns:150px 1fr;min-height:255px;border:1px solid #303b31;border-radius:5px;overflow:hidden}
+  .preview-side{padding:17px 12px;background:#111612;border-right:1px solid #303b31}
+  .preview-side b{font-size:10px;color:#d9e0d4;display:block;margin-bottom:22px}
+  .preview-side span{display:block;font-size:9px;color:#778176;padding:7px 5px;border-radius:3px}
+  .preview-side span:first-of-type{background:#29352a;color:#d3e5c8}
+  .preview-main{padding:19px}
+  .preview-main-head{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#dce4d8}
+  .preview-main-head small{font-size:8px;color:#9aab93}
+  .preview-agent{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 0;border-bottom:1px solid #2b352c;font-size:9px;color:#c7d0c2}
+  .preview-agent small{display:block;color:#7e8b7b;font-size:8px;margin-top:4px}
+  .preview-agent em{font-style:normal;color:#b7d5a7;font-size:8px}
+  .preview-foot{display:flex;gap:18px;margin-top:16px;color:#82907e;font-size:8px}
+  .preview-foot strong{color:#d1dfc9;font-weight:600}
+  .notice{border:1px solid #4a503d;background:#1b2118;padding:15px 17px;border-radius:5px;color:#c6d0c0;font-size:12px;max-width:760px}
+  .download-panel{padding:30px;border:1px solid var(--line);border-radius:7px;background:var(--panel);max-width:760px}
+  .download-panel h2{font-size:26px;margin-bottom:10px}
+  .download-panel p{font-size:13px}
+  .download-panel .button{margin-top:8px}
+  @media(max-width:760px){
+    .topbar{height:66px;padding:0 20px}.menu-toggle{display:block}
+    .nav{display:none;position:absolute;z-index:10;top:65px;left:0;right:0;padding:16px 20px 20px;background:#141a15;border-bottom:1px solid var(--line);align-items:stretch;gap:0;flex-direction:column}
+    .nav.open{display:flex}.nav a{padding:12px 4px;border-bottom:1px solid #273027}.nav .nav-cta{margin-top:12px;text-align:center;border:0}
+    .container{width:min(var(--max),100% - 40px)}.section{padding:68px 0}.grid-3{grid-template-columns:1fr}
+    .section-head{align-items:start;flex-direction:column}.copy-grid{grid-template-columns:1fr;gap:17px;padding:45px 0}
+    .footer{padding:28px 20px 20px}.footer-top,.footer-bottom{align-items:flex-start;flex-direction:column}.footer-bottom div{gap:14px}
+    .preview-body{grid-template-columns:105px 1fr}.preview-main{padding:13px}.preview-side{padding:13px 8px}
+    .page-hero{padding:70px 0 55px}
+  }
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+  const nav = document.querySelector<HTMLElement>("#primary-nav");
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+    nav?.classList.toggle("open", open);
+  });
+  nav?.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
+    nav.classList.remove("open");
+    toggle?.setAttribute("aria-expanded", "false");
+    toggle?.setAttribute("aria-label", "Open navigation");
+  }));
+</script>

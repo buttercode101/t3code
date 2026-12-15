@@ -1,5 +1,6 @@
-// oxlint-disable effecttsgo/node-builtin-import -- unit names and RAM size come from the host.
+// oxlint-disable effecttsgo/node-builtin-import -- unit names, RAM size, and CPU capacity come from the host.
 import * as NodeCrypto from "node:crypto";
+import * as NodeOS from "node:os";
 
 import {
   type AgentControlGroups,
@@ -23,9 +24,9 @@ import * as ProcessRunner from "../processRunner.ts";
 import * as ProviderProcesses from "./providerProcesses.ts";
 import { type WindowsKillJob, windowsKillJob } from "./windowsJob.ts";
 
-const AGENT_SLICE = "app-t3code-agents.slice";
+const AGENT_SLICE = "app-agent-platform-agents.slice";
 // Owns every agent slice and competes with the server's unit or scope under app.slice.
-const AGENTS_PARENT_SLICE = "app-t3code.slice";
+const AGENTS_PARENT_SLICE = "app-agent-platform.slice";
 // Low weights yield CPU and disk to the server under contention, where the user manager
 // has those controllers: current systemd delegates cpu, rarely io. TasksMax keeps agents
 // below logind's 33% per-user task limit, leaving forks for the server.
@@ -33,7 +34,7 @@ const AGENTS_PARENT_PROPERTIES = ["CPUWeight=10", "IOWeight=10", "TasksMax=25%"]
 
 export function ownedAgentSlice(stateDir: string): string {
   const hash = NodeCrypto.createHash("sha256").update(stateDir).digest("hex").slice(0, 12);
-  return `app-t3code-agents-${hash}.slice`;
+  return `app-agent-platform-agents-${hash}.slice`;
 }
 
 const GiB = 1024 ** 3;
@@ -49,6 +50,20 @@ function agentSliceMemoryLimits(totalBytes: number, hasSwap: boolean) {
     max: Math.max(totalBytes - 4 * GiB, Math.floor(totalBytes * 0.75)),
   };
 }
+/** A thread-owned agent cannot take more than 40% of host RAM or two CPU cores. */
+function agentScopeMemoryLimits(totalBytes: number, hasSwap: boolean) {
+  const max = Math.max(2 * GiB, Math.min(Math.floor(totalBytes * 0.4), totalBytes - 4 * GiB));
+  return {
+    high: hasSwap ? Math.max(GiB, Math.floor(max * 0.8)) : "infinity",
+    max,
+  };
+}
+
+const AGENT_SCOPE_TASKS_MAX = 128;
+const AGENT_SCOPE_CPU_QUOTA_PERCENT = Math.max(
+  100,
+  Math.min(200, NodeOS.availableParallelism() * 100),
+);
 
 export interface ScopeState {
   readonly loadState: string;
@@ -103,7 +118,7 @@ const CLEAR_FAILED_ATTEMPTS = 120;
 const MAX_TRACKED_THREADS = 500;
 
 const unitName = (name: string, suffix: string) =>
-  `t3code-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.${suffix}`;
+  `agent-platform-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.${suffix}`;
 
 // A job is created only once the agent runs, so a unit that is never held costs nothing.
 function makeWindows(): AgentScopeShape {
@@ -313,6 +328,15 @@ export const make = Effect.gen(function* () {
         runtimeDir,
         supportsOomPolicy,
         applyMemoryLimits,
+        agentProperties: Effect.gen(function* () {
+          const limits = agentScopeMemoryLimits(totalMemoryBytes(), yield* readHasSwap);
+          return [
+            `MemoryHigh=${limits.high}`,
+            `MemoryMax=${limits.max}`,
+            `CPUQuota=${AGENT_SCOPE_CPU_QUOTA_PERCENT}%`,
+            `TasksMax=${AGENT_SCOPE_TASKS_MAX}`,
+          ];
+        }),
       };
     }),
   );
@@ -424,7 +448,7 @@ export const make = Effect.gen(function* () {
   );
 
   const stop = Effect.fn("AgentScope.stop")(function* (unit: string) {
-    if (!unit.startsWith("t3code-") || !unit.endsWith(".scope")) return;
+    if (!unit.startsWith("agent-platform-") || !unit.endsWith(".scope")) return;
     const scope = yield* systemd;
     if (scope === undefined) return;
     const state = yield* readScope(scope.systemctl, unit);
@@ -518,7 +542,7 @@ export const make = Effect.gen(function* () {
     return {
       slice: sliceControlGroup,
       scopes: entries.flatMap((unit) => {
-        const agent = /^t3code-(.+)-[0-9a-f]{8}\.scope$/.exec(unit)?.[1];
+        const agent = /^agent-platform-(.+)-[0-9a-f]{8}\.scope$/.exec(unit)?.[1];
         return agent === undefined
           ? []
           : [{ path: path.join(ownedControlGroup, unit), threadId: threadByUnit.get(unit), agent }];
@@ -552,6 +576,7 @@ export const make = Effect.gen(function* () {
       // Clear the launch thread's previous scope instead.
       const continuing = shared === true && scope.supportsOomPolicy;
       const owned = threadId !== undefined && !continuing;
+      const agentProperties = owned ? yield* scope.agentProperties : [];
       if (threadId !== undefined)
         yield* track(scope.systemctl, threadId, owned ? unit : undefined, shared === true);
       const systemdScope: AgentSystemdScope = {
@@ -563,6 +588,7 @@ export const make = Effect.gen(function* () {
         // unload the unit even when it fails.
         options: [
           ...SCOPE_OPTIONS,
+          ...agentProperties.map((property) => `--property=${property}`),
           ...(scope.supportsOomPolicy
             ? [`--property=OOMPolicy=${continuing ? "continue" : "stop"}`]
             : []),

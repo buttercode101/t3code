@@ -1134,6 +1134,7 @@ export interface DesktopBridge {
     readonly clerkPublishableKey: string;
     readonly clerkJwtTemplate: string;
     readonly relayUrl: string;
+    readonly hostedAppUrl: string;
   } | null;
   getAppBranding: () => DesktopAppBranding | null;
   getDatabaseMigrationProgress?: () => Promise<DatabaseMigrationProgress | null>;
