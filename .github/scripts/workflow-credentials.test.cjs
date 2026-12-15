@@ -318,7 +318,7 @@ for (const workflow of [
     assert.ok(source.includes('--arg owner "$expo_owner" --arg slug "$expo_slug"'));
     assert.ok(
       source.includes(
-        '"https://expo.dev/accounts/\\\\($owner)/projects/\\\\($slug)/builds/\\\\(.id)"',
+        String.raw`"https://expo.dev/accounts/\($owner)/projects/\($slug)/builds/\(.id)"`,
       ),
     );
     assert.doesNotMatch(source, /https:\/\/expo\.dev\/\/\\\(\.id\)/);
