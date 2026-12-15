@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout active="security" title="Security and permissions — Agent Platform">
+  <section class="container page-hero"><span class="eyebrow">Security model</span><h1>Power with<br /><span style="color:var(--green)">clear boundaries.</span></h1><p class="lead">An agent platform handles source code, credentials, terminals and remote machines. Security and user control are core product requirements, not settings hidden behind advanced menus.</p></section>
+  <section class="container">
+    <div class="copy-grid"><aside>Credentials</aside><article><h2>No silent credential discovery.</h2><p>The product is being designed so users explicitly select credential sources and understand which agent or environment can use them. We will not silently scrape operating-system keychains, shell history or unrelated auth files.</p></article></div>
+    <div class="copy-grid"><aside>Permissions</aside><article><h2>Least privilege by default.</h2><p>Actions should be scoped to the workspace and environment that needs them. Consequential operations require clear approval, and permission grants should be reviewable and revocable.</p></article></div>
+    <div class="copy-grid"><aside>Auditability</aside><article><h2>Know what happened.</h2><p>Credential use, permission changes, command execution and remote access should produce a useful audit trail without retaining unbounded or unnecessarily sensitive payloads.</p></article></div>
+    <div class="copy-grid"><aside>Responsible disclosure</aside><article><h2>Report security issues privately.</h2><p>This project is under active development and does not yet claim an independent security certification or formal response SLA. For a vulnerability in the public source repository, use GitHub's private vulnerability reporting where enabled.</p><p><a class="button secondary" href="https://github.com/buttercode101/t3code/security/advisories/new" target="_blank" rel="noreferrer">Open private vulnerability report ↗</a></p></article></div>
+  </section>
+</BaseLayout>
