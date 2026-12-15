@@ -217,5 +217,6 @@ export const cloudCliOAuthConfig = makeCloudCliOAuthConfig();
 export const hasCloudPublicConfig = Boolean(
   (normalizeSecureRelayUrl(process.env.AGENT_PLATFORM_RELAY_URL ?? "") ?? buildTimeRelayUrl) &&
   (process.env.AGENT_PLATFORM_CLERK_PUBLISHABLE_KEY?.trim() || buildTimeClerkPublishableKey) &&
-  (process.env.AGENT_PLATFORM_CLERK_CLI_OAUTH_CLIENT_ID?.trim() || buildTimeClerkCliOAuthClientId),
+  (process.env.AGENT_PLATFORM_CLERK_CLI_OAUTH_CLIENT_ID?.trim() || buildTimeClerkCliOAuthClientId) &&
+  (process.env.AGENT_PLATFORM_HOSTED_APP_URL?.trim() || buildTimeHostedAppUrl),
 );
