@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>systems.buttercode.agentplatform</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Agent Platform</name>
+  <summary>Resource-disciplined control plane for coding agents</summary>
+  <developer id="systems.buttercode">
+    <name>Buttercode Systems</name>
+  </developer>
+  <description>
+    <p>
+      Agent Platform is an independent control plane for supervising coding agents
+      across desktop, mobile, and self-hosted environments.
+    </p>
+    <p>
+      It is designed around bounded resource use, predictable orchestration,
+      transparent permissions, and recoverable remote sessions.
+    </p>
+  </description>
+  <launchable type="desktop-id">agent-platform.desktop</launchable>
+  <icon type="stock">agent-platform</icon>
+  <provides>
+    <binary>agent-platform</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <url type="homepage">https://agent-platform-site-git-butter-ff8293-butters-projects-ad226a08.vercel.app</url>
+  <url type="bugtracker">https://github.com/buttercode101/t3code/issues</url>
+  <url type="vcs-browser">https://github.com/buttercode101/t3code</url>
+</component>
