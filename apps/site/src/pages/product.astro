@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+<BaseLayout active="product" title="Product architecture — Agent Platform">
+  <section class="container page-hero">
+    <span class="eyebrow">Product architecture</span>
+    <h1>A control plane.<br /><span style="color:var(--green)">Not another demo.</span></h1>
+    <p class="lead">The goal is to make multi-agent work observable, bounded and recoverable across machines and devices. These are the product contracts we are building toward.</p>
+  </section>
+  <section class="container">
+    <div class="copy-grid"><aside>01 / Runtime</aside><article><h2>Resource budgets are enforced, not decorative.</h2><p>Budgets cover memory, CPU, process count, active agents, retained history and event delivery. Admission control should queue work before the host becomes unusable. Cleanup must include child processes and native helpers.</p><ul><li>Global, environment, agent and thread budgets.</li><li>Idle process suspension and bounded history retention.</li><li>Visible pressure states with predictable pause and resume behavior.</li></ul></article></div>
+    <div class="copy-grid"><aside>02 / Orchestration</aside><article><h2>State transitions must survive load.</h2><p>Persisted run state is authoritative. Event delivery is bounded, replaceable progress events are coalesced, and required transitions are never silently discarded. Provider completion settles the run even if clients are slow or disconnected.</p><ul><li>Idempotent side effects and restart recovery.</li><li>Bounded replay windows and per-client delivery limits.</li><li>Explicit quota-wait, failed, cancelled and completed states.</li></ul></article></div>
+    <div class="copy-grid"><aside>03 / Computer use</aside><article><h2>Semantic control before pixels.</h2><p>Accessibility trees and structured element references are the default when available. Screenshots and short capture sessions are fallbacks for canvas-heavy or unlabeled interfaces. Continuous video is an explicit, visible, high-cost mode.</p></article></div>
+    <div class="copy-grid"><aside>04 / Desktop</aside><article><h2>The execution host stays responsive.</h2><p>The desktop client coordinates local workspaces and remote environments. Expensive native integrations run in supervised helpers so a stalled capture process or terminal cannot freeze the entire interface.</p></article></div>
+    <div class="copy-grid"><aside>05 / Mobile</aside><article><h2>Remote control with honest state.</h2><p>Mobile is a control surface for sessions, approvals, notifications, diffs and recovery. Offline, reconnecting and stale states are explicit. The app never reports an action as successful until the server confirms it.</p></article></div>
+    <div class="copy-grid"><aside>06 / Trust</aside><article><h2>Credentials and permissions stay visible.</h2><p>Credential sources are selected explicitly. Access is scoped and revocable. Consequential actions require approval according to policy, and the audit trail records permission grants, credential use and remote actions.</p></article></div>
+  </section>
+  <section class="container section"><div class="notice"><strong>Current status:</strong> active development. The repository contains inherited desktop, mobile and server foundations. The requirements above are product commitments, not a statement that every control is already implemented or released.</div></section>
+</BaseLayout>
