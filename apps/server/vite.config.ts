@@ -152,6 +152,7 @@ export default mergeConfig(
         __AGENT_PLATFORM_BUILD_CHANNEL__: JSON.stringify(cliBuildChannel),
         __AGENT_PLATFORM_TELEMETRY_CHANNEL__: JSON.stringify(telemetryChannel),
         __AGENT_PLATFORM_BUILD_RELAY_URL__: JSON.stringify(repoEnv.AGENT_PLATFORM_RELAY_URL?.trim() ?? ""),
+        __AGENT_PLATFORM_BUILD_HOSTED_APP_URL__: JSON.stringify(repoEnv.AGENT_PLATFORM_HOSTED_APP_URL?.trim() ?? ""),
         __AGENT_PLATFORM_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(
           repoEnv.AGENT_PLATFORM_CLERK_PUBLISHABLE_KEY?.trim() ?? "",
         ),
