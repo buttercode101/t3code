@@ -183,6 +183,7 @@ jobs:
           test -s "$apk"
           "$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n1)/aapt" dump badging "$apk" | tee "$RUNNER_TEMP/apk-badging.txt"
           grep -F "systems.buttercode.agentplatform.preview" "$RUNNER_TEMP/apk-badging.txt"
+          grep -F "versionName='0.1.0-preview.${{ github.run_number }}'" "$RUNNER_TEMP/apk-badging.txt"
           sha256sum "$apk"
 
       - name: Upload Android preview APK
