@@ -425,6 +425,12 @@ export function normalizeMaxConcurrentProviderTurns(value: number): number {
   return Math.min(MAX_CONCURRENT_PROVIDER_TURNS, Math.max(1, Math.floor(value)));
 }
 
+export const makeProviderTurnAdmission = Effect.fn("makeProviderTurnAdmission")(function* (
+  configuredLimit: number,
+) {
+  return yield* Semaphore.make(normalizeMaxConcurrentProviderTurns(configuredLimit));
+});
+
 export interface ProviderTurnStartServiceV2Shape {
   readonly start: (input: {
     readonly threadId: ThreadId;
@@ -3406,7 +3412,7 @@ export const layer: Layer.Layer<
       });
     }
     // A single global admission semaphore keeps sustained provider concurrency bounded on modest hosts.
-    const turnAdmission = yield* Semaphore.make(maxConcurrentTurns);
+    const turnAdmission = yield* makeProviderTurnAdmission(maxConcurrentTurns);
 
     const startWithWorkspaceLease: ProviderTurnStartServiceV2Shape["start"] = Effect.fn(
       "ProviderTurnStartService.start",
