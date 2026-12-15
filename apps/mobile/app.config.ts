@@ -26,7 +26,7 @@ const observeEndpointUrl = repoEnv.AGENT_PLATFORM_RELAY_URL?.trim()
   : "https://observe.invalid";
 
 const fromRepoRoot = (relativePath: string) => `../../${relativePath}`;
-const androidAdaptiveForeground = "./assets/android-icon-foreground.png";
+const androidAdaptiveForeground = fromRepoRoot("assets/generated/agent-platform-mark.png");
 
 if (
   isIosPersonalTeamBuild &&
@@ -44,8 +44,8 @@ const DEVELOPMENT_ASSETS = {
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#171e18",
   androidAdaptiveBackgroundImage: undefined,
-  androidMonochromeIcon: "./assets/android-icon-mark.png",
-  androidNotificationIcon: "./assets/android-notification-icon.png",
+  androidMonochromeIcon: fromRepoRoot("assets/generated/agent-platform-mark.png"),
+  androidNotificationIcon: fromRepoRoot("assets/generated/agent-platform-notification.png"),
   androidNotificationColor: "#b5d5a7",
 } as const;
 
@@ -233,7 +233,7 @@ const config: ExpoConfig = {
   slug: "agent-platform",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.AGENT_PLATFORM_MOBILE_VERSION ?? "2.6.1",
+  version: repoEnv.AGENT_PLATFORM_MOBILE_VERSION ?? "0.1.0",
   runtimeVersion: {
     // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
     policy: runtimeVersionPolicy,
@@ -250,7 +250,7 @@ const config: ExpoConfig = {
     bundleIdentifier: iosBundleIdentifier,
     // Avoid Personal Team fallback: it cannot sign App Groups, Apple sign-in or push entitlements.
     entitlements: {
-      "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
+      "keychain-access-groups": [`$(AppIdentifierPrefix)${iosBundleIdentifier}`],
     },
     infoPlist: {
       UISupportedInterfaceOrientations: [
@@ -409,19 +409,19 @@ const config: ExpoConfig = {
     [
       "expo-splash-screen",
       {
-        backgroundColor: "#ffffff",
+        backgroundColor: "#f3f4ee",
         dark: {
-          backgroundColor: "#0a0a0a",
+          backgroundColor: "#101310",
         },
         // The welcome animation starts from this exact frame (WelcomeIntro). The legacy
         // full-screen mode is the only way to fit it to the screen width.
         ios: {
-          image: "./assets/splash/welcome-light.png",
+          image: fromRepoRoot("assets/generated/agent-platform-icon.png"),
           resizeMode: "contain",
           enableFullScreenImage_legacy: true,
           dark: {
-            image: "./assets/splash/welcome-dark.png",
-            backgroundColor: "#000000",
+            image: fromRepoRoot("assets/generated/agent-platform-icon.png"),
+            backgroundColor: "#101310",
           },
         },
       },
