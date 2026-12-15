@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
+import * as Effect from "effect/Effect";
 
 import {
   DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS,
   MAX_CONCURRENT_PROVIDER_TURNS,
   normalizeMaxConcurrentProviderTurns,
+  makeProviderTurnAdmission,
 } from "./ProviderTurnStartService.ts";
 
 describe("normalizeMaxConcurrentProviderTurns", () => {
@@ -23,4 +25,29 @@ describe("normalizeMaxConcurrentProviderTurns", () => {
     expect(normalizeMaxConcurrentProviderTurns(4)).toBe(4);
     expect(normalizeMaxConcurrentProviderTurns(80)).toBe(MAX_CONCURRENT_PROVIDER_TURNS);
   });
+});
+
+it("never admits more provider turns than the configured limit under contention", async () => {
+  const limit = 3;
+  const admission = await Effect.runPromise(makeProviderTurnAdmission(limit));
+  let active = 0;
+  let peak = 0;
+
+  await Promise.all(
+    Array.from({ length: 48 }, () =>
+      Effect.runPromise(
+        admission.withPermits(1)(
+          Effect.gen(function* () {
+            active += 1;
+            peak = Math.max(peak, active);
+            yield* Effect.sleep("5 millis");
+            active -= 1;
+          }),
+        ),
+      ),
+    ),
+  );
+
+  expect(peak).toBe(limit);
+  expect(active).toBe(0);
 });
