@@ -42,4 +42,45 @@ describe("ResourceAttribution", () => {
       expect(snapshot.entries[0]?.operation).toHaveLength(96);
     }).pipe(Effect.provide(ResourceAttribution.layer)),
   );
+
+  it.effect("saturates counters instead of overflowing safe integers", () =>
+    Effect.gen(function* () {
+      const attribution = yield* ResourceAttribution.ResourceAttribution;
+      yield* attribution.record({
+        component: "resource",
+        operation: "saturation",
+        logicalReadBytes: Number.MAX_SAFE_INTEGER,
+        logicalWriteBytes: Number.MAX_SAFE_INTEGER,
+        count: Number.MAX_SAFE_INTEGER,
+        durationMs: Number.MAX_SAFE_INTEGER,
+      });
+      yield* attribution.record({
+        component: "resource",
+        operation: "saturation",
+        logicalReadBytes: 100,
+        logicalWriteBytes: 100,
+        count: 100,
+        durationMs: 100,
+      });
+      yield* attribution.record({
+        component: "resource",
+        operation: "invalid",
+        logicalWriteBytes: Number.POSITIVE_INFINITY,
+        count: -1,
+        durationMs: Number.NaN,
+      });
+
+      const snapshot = yield* attribution.snapshot;
+      const saturated = snapshot.entries.find((entry) => entry.operation === "saturation");
+      expect(saturated?.logicalReadBytes).toBe(Number.MAX_SAFE_INTEGER);
+      expect(saturated?.logicalWriteBytes).toBe(Number.MAX_SAFE_INTEGER);
+      expect(saturated?.count).toBe(Number.MAX_SAFE_INTEGER);
+      expect(saturated?.durationMs).toBe(Number.MAX_SAFE_INTEGER);
+
+      const invalid = snapshot.entries.find((entry) => entry.operation === "invalid");
+      expect(invalid?.logicalWriteBytes).toBe(0);
+      expect(invalid?.count).toBe(0);
+      expect(invalid?.durationMs).toBe(0);
+    }).pipe(Effect.provide(ResourceAttribution.layer)),
+  );
 });
