@@ -76,7 +76,7 @@ it.effect("authenticates each release page until the requested channel is found"
     const httpClient = HttpClient.make((request) => {
       const url = new URL(request.url);
       assert.equal(url.origin, "https://api.github.com");
-      assert.equal(url.pathname, "/repos/pingdotgg/t3code/releases");
+      assert.equal(url.pathname, "/repos/buttercode101/agent-platformcode/releases");
       assert.equal(request.headers.accept, "application/vnd.github+json");
       assert.equal(request.headers.authorization, "Bearer gh-token");
       const page = url.searchParams.get("page") ?? "";
@@ -98,7 +98,7 @@ it.effect("reads the newest version from the update feed file a mirror publishes
     const requested: string[] = [];
     const mirror = {
       organization: "Example Corp",
-      feedUrl: "https://updates.example.com/t3code/?token=abc",
+      feedUrl: "https://updates.example.com/agent-platform/?token=abc",
     };
     const resolve = (
       channel: "stable" | "nightly" | "preview",
@@ -133,9 +133,9 @@ it.effect("reads the newest version from the update feed file a mirror publishes
       "1.4.0",
     );
     assert.deepStrictEqual(requested, [
-      "https://updates.example.com/t3code/latest-mac.yml?token=abc",
-      "https://updates.example.com/t3code/nightly-linux-arm64.yml?token=abc",
-      "https://updates.example.com/t3code/latest.yml?token=abc",
+      "https://updates.example.com/agent-platform/latest-mac.yml?token=abc",
+      "https://updates.example.com/agent-platform/nightly-linux-arm64.yml?token=abc",
+      "https://updates.example.com/agent-platform/latest.yml?token=abc",
     ]);
     // A feed for the wrong track is not trusted to mean the requested one.
     assert.include(
@@ -208,7 +208,7 @@ it.layer(NodeServices.layer)("agent-platform update under a managed policy", (it
     Effect.gen(function* () {
       const requested: string[] = [];
       const error = yield* runWithPolicy(
-        { mode: "auto", feedUrl: "https://updates.example.com/t3code" },
+        { mode: "auto", feedUrl: "https://updates.example.com/agent-platform" },
         { channel: "stable" },
         HttpClient.make((request) => {
           requested.push(new URL(request.url).origin);
@@ -235,9 +235,9 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       const home = path.join(root, "home");
       const alias = path.join(root, "home-link");
       const baseDir = symlinked ? alias : home;
-      const oldExe = path.join(home, "runtime/versions/1.0.0/t3");
-      const newExe = path.join(baseDir, "runtime/versions/2.0.0/t3");
-      const launcher = path.join(root, "bin/t3");
+      const oldExe = path.join(home, "runtime/versions/1.0.0/agent-platform");
+      const newExe = path.join(baseDir, "runtime/versions/2.0.0/agent-platform");
+      const launcher = path.join(root, "bin/agent-platform");
       yield* fs.makeDirectory(home);
       if (symlinked) yield* fs.symlink(home, alias);
       for (const file of [oldExe, newExe]) {
@@ -246,7 +246,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       }
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.symlink(oldExe, launcher);
-      const script = path.join(root, "bin/t3-script");
+      const script = path.join(root, "bin/agent-platform-script");
       yield* fs.writeFileString(script, posixLauncherScript(oldExe), { mode: 0o755 });
       yield* fs.writeFileString(path.join(home, "runtime/launchers"), `${script}\n`);
 
@@ -285,7 +285,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       yield* fs.writeFileString(onPath, `@echo off\r\n"${launchedAs}" %*`);
       // An edited shim is the user's own wrapper.
       const wrapper = path.join(root, "wrapper bin", "agent-platform.cmd");
-      const wrapped = `@echo off\r\nset T3_FLAG=1\r\n"${launchedAs}" %*`;
+      const wrapped = `@echo off\r\nset AGENT_PLATFORM_FLAG=1\r\n"${launchedAs}" %*`;
       yield* fs.makeDirectory(path.dirname(wrapper), { recursive: true });
       yield* fs.writeFileString(wrapper, wrapped);
 
@@ -381,8 +381,8 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
             mode: 0o755,
           });
         }
-        const launcher = path.join(root, "bin/t3");
-        const alias = path.join(root, "alias/t3");
+        const launcher = path.join(root, "bin/agent-platform");
+        const alias = path.join(root, "alias/agent-platform");
         yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
         yield* fs.makeDirectory(path.dirname(alias), { recursive: true });
         yield* fs.writeFileString(launcher, posixLauncherScript(entry("1.0.0")), { mode: 0o755 });
@@ -408,7 +408,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
 
         // Like the shell, a relative PATH entry resolves from the working directory, and a
         // script nobody can execute is passed over.
-        const unrunnable = path.join(root, "unrunnable/t3");
+        const unrunnable = path.join(root, "unrunnable/agent-platform");
         yield* fs.makeDirectory(path.dirname(unrunnable), { recursive: true });
         yield* fs.writeFileString(unrunnable, posixLauncherScript(entry("2.0.0")), { mode: 0o644 });
         yield* fs.writeFileString(launcher, posixLauncherScript(entry("2.0.0")), { mode: 0o755 });
@@ -431,7 +431,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
         assert.isTrue(Option.isNone(yield* repoint({ PATH: path.dirname(launcher) })));
         assert.equal(yield* fs.readFileString(launcher), edited);
 
-        const custom = path.join(root, "custom/bin/t3");
+        const custom = path.join(root, "custom/bin/agent-platform");
         yield* fs.makeDirectory(path.dirname(custom), { recursive: true });
         for (const command of [launcher, custom]) {
           yield* fs.writeFileString(command, posixLauncherScript(entry("1.0.0")), { mode: 0o755 });
@@ -445,12 +445,12 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
   it.effect.each([
     { name: "no launcher records", recorded: undefined },
     { name: "an empty launcher record", recorded: "" },
-    { name: "whole launcher records", recorded: "/opt/t3\n" },
+    { name: "whole launcher records", recorded: "/opt/agent-platform\n" },
     { name: "Windows launcher records", recorded: "C:\\agent-platform.cmd\r\n" },
     // An interrupted append cut this record short.
     { name: "an unterminated launcher record", recorded: "/opt/t" },
     // Another process's append is cut short after agent-platform update reads the records.
-    { name: "a record cut short after the read", recorded: "/opt/t3\n", cut: "/opt/t" },
+    { name: "a record cut short after the read", recorded: "/opt/agent-platform\n", cut: "/opt/t" },
   ])("keeps the runtime a repointed launcher off PATH points at with $name", ({ recorded, cut }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -469,13 +469,13 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       }
       // A launcher in the Agent Platform home itself, which neither PATH nor the default bin dir reaches.
       const launcher = path.join(root, "agent-platform");
-      yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/t3"), launcher);
+      yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/agent-platform"), launcher);
 
       const launchersFile = path.join(root, "runtime/launchers");
       yield* repointLauncher({
         launchedAs: launcher,
         baseDir: root,
-        targetEntryPath: path.join(root, "runtime/versions/2.0.0/t3"),
+        targetEntryPath: path.join(root, "runtime/versions/2.0.0/agent-platform"),
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, {
           ...fs,
@@ -491,7 +491,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
               ),
         }),
       );
-      // A later server start prunes with no idea how this machine launches t3.
+      // A later server start prunes with no idea how this machine launches Agent Platform.
       const removed = yield* prunePinnedRuntimes({ baseDir: root, keep: [] }).pipe(
         Effect.provideService(ProcessRunner.ProcessRunner, unrelatedLsof),
         Effect.provideService(HostProcess.Platform, "darwin"),
@@ -502,7 +502,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       assert.deepStrictEqual(removed, ["1.0.0"]);
       assert.equal(
         yield* readPosixLauncherTarget(launcher),
-        path.join(root, "runtime/versions/2.0.0/t3"),
+        path.join(root, "runtime/versions/2.0.0/agent-platform"),
       );
     }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
@@ -512,12 +512,12 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const newExe = path.join(root, "runtime/versions/2.0.0/t3");
-      const copy = path.join(root, "copy/t3");
-      const foreign = path.join(root, "foreign/t3");
-      const elsewhere = path.join(root, "elsewhere/t3");
-      const otherHome = path.join(root, "other/runtime/versions/1.0.0/t3");
-      const otherLauncher = path.join(root, "other/bin/t3");
+      const newExe = path.join(root, "runtime/versions/2.0.0/agent-platform");
+      const copy = path.join(root, "copy/agent-platform");
+      const foreign = path.join(root, "foreign/agent-platform");
+      const elsewhere = path.join(root, "elsewhere/agent-platform");
+      const otherHome = path.join(root, "other/runtime/versions/1.0.0/agent-platform");
+      const otherLauncher = path.join(root, "other/bin/agent-platform");
       for (const file of [newExe, copy, elsewhere, otherHome]) {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "");
@@ -546,7 +546,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       const path = yield* Path.Path;
       const delimiter = (yield* HostProcess.Platform) === "win32" ? ";" : ":";
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const launcher = path.join(root, "bin/t3");
+      const launcher = path.join(root, "bin/agent-platform");
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(launcher, "", { mode: 0o755 });
 
@@ -558,7 +558,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
         Effect.provideService(HostProcess.WorkingDirectory, root),
       );
       const relative = yield* resolveLauncherPath.pipe(
-        Effect.provideService(HostProcess.InvokedAs, "./bin/t3"),
+        Effect.provideService(HostProcess.InvokedAs, "./bin/agent-platform"),
         Effect.provideService(HostProcess.Environment, { PATH: "" }),
         Effect.provideService(HostProcess.WorkingDirectory, root),
       );
@@ -760,7 +760,7 @@ it.layer(NodeServices.layer)("agent-platform update checks the database before s
       Effect.provideService(HostProcess.Environment, {
         PATH: "",
         GH_TOKEN: "gh-secret",
-        AGENT_PLATFORM_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
+        AGENT_PLATFORM_RELEASE_BASE_URL: "https://mirror.example.com/agent-platformcode",
       }),
     ),
   );
