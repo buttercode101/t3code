@@ -65,3 +65,60 @@ export const BRAND_ASSET_PATHS = {
   productionWebPwaMaskableIcon512Png: pwa512,
   productionWebManifestPath: manifest,
 } as const;
+
+
+export const WEB_ASSET_CHANNELS = ["latest", "nightly"] as const;
+export type WebAssetChannel = (typeof WEB_ASSET_CHANNELS)[number];
+export type WebAssetBrand = "development" | "nightly" | "production";
+
+export function resolveWebAssetBrandForChannel(channel: WebAssetChannel): WebAssetBrand {
+  return channel === "nightly" ? "nightly" : "production";
+}
+
+export interface WebIconOverride {
+  readonly sourceRelativePath: string;
+  readonly targetRelativePath: string;
+}
+
+export function resolveWebIconOverrides(
+  brand: WebAssetBrand,
+  targetDirectory: string,
+): ReadonlyArray<WebIconOverride> {
+  const assets = {
+    development: [
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebFaviconSvg, fileName: "favicon.svg" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebFaviconIco, fileName: "favicon.ico" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebFavicon16Png, fileName: "favicon-16x16.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebFavicon32Png, fileName: "favicon-32x32.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebAppleTouchIconPng, fileName: "apple-touch-icon.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebPwaIcon192Png, fileName: "icon-192x192.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebPwaIcon512Png, fileName: "icon-512x512.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.developmentWebManifestPath, fileName: "manifest.webmanifest" },
+    ],
+    nightly: [
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebFaviconSvg, fileName: "favicon.svg" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebFaviconIco, fileName: "favicon.ico" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebFavicon16Png, fileName: "favicon-16x16.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebFavicon32Png, fileName: "favicon-32x32.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebAppleTouchIconPng, fileName: "apple-touch-icon.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebPwaIcon192Png, fileName: "icon-192x192.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebPwaIcon512Png, fileName: "icon-512x512.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.nightlyWebManifestPath, fileName: "manifest.webmanifest" },
+    ],
+    production: [
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebFaviconSvg, fileName: "favicon.svg" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebFaviconIco, fileName: "favicon.ico" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebFavicon16Png, fileName: "favicon-16x16.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebFavicon32Png, fileName: "favicon-32x32.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebAppleTouchIconPng, fileName: "apple-touch-icon.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebPwaIcon192Png, fileName: "icon-192x192.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebPwaIcon512Png, fileName: "icon-512x512.png" },
+      { sourceRelativePath: BRAND_ASSET_PATHS.productionWebManifestPath, fileName: "manifest.webmanifest" },
+    ],
+  } satisfies Record<WebAssetBrand, ReadonlyArray<{ readonly sourceRelativePath: string; readonly fileName: string }>>;
+
+  return assets[brand].map(({ sourceRelativePath, fileName }) => ({
+    sourceRelativePath,
+    targetRelativePath: \`\${targetDirectory.replace(/[\\\\/]+$/u, "")}/\${fileName}\`,
+  }));
+}
