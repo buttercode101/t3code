@@ -36,17 +36,17 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
 
   it.effect("keeps a user-installed Node reachable when the command runs under sudo", () =>
     Effect.gen(function* () {
-      const npx = "/home/theo/.npm/_npx/abc/node_modules/t3/dist/bin.mjs";
+      const npx = "/home/theo/.npm/_npx/abc/node_modules/@buttercode/agent-platform/dist/bin.mjs";
       expect(yield* rootCommand({ node: "/usr/bin/node", entry: npx })).toBe(
-        "sudo npx agent-platform browser setup",
+        "sudo npx @buttercode/agent-platform browser setup",
       );
       expect(
         yield* rootCommand({ node: "/home/theo/.nvm/versions/node/v24/bin/node", entry: npx }),
-      ).toBe('sudo env "PATH=$PATH" npx agent-platform browser setup');
+      ).toBe('sudo env "PATH=$PATH" npx @buttercode/agent-platform browser setup');
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
-          entry: "/home/theo/.local/lib/node_modules/t3/dist/bin.mjs",
+          entry: "/home/theo/.local/lib/node_modules/@buttercode/agent-platform/dist/bin.mjs",
           path: yield* pathWithT3,
         }),
       ).toBe('sudo env "PATH=$PATH" agent-platform browser setup');
@@ -101,13 +101,13 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
 
       // A global npm launcher runs the downloaded executable; PATH's `agent-platform` is that launcher.
       const prefix = path.join(home, "npm");
-      const npmLauncher = path.join(prefix, "lib/node_modules/agent-platform/bin/agent-platform.mjs");
+      const npmLauncher = path.join(prefix, "lib/node_modules/@buttercode/agent-platform/bin/agent-platform.mjs");
       yield* fs.makeDirectory(path.dirname(npmLauncher), { recursive: true });
       yield* fs.makeDirectory(path.join(prefix, "bin"));
       yield* fs.writeFileString(npmLauncher, "", { mode: 0o755 });
       yield* fs.writeFileString(
-        path.join(prefix, "lib/node_modules/t3/package.json"),
-        `{"name":"agent-platform","version":"${packageJson.version}"}`,
+        path.join(prefix, "lib/node_modules/@buttercode/agent-platform/package.json"),
+        `{"name":"@buttercode/agent-platform","version":"${packageJson.version}"}`,
       );
       yield* fs.symlink(npmLauncher, path.join(prefix, "bin/agent-platform"));
       expect(
@@ -137,9 +137,9 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "");
       for (const [relative, kind] of [
-        ["npm/_npx/hash/node_modules/t3/dist/bin.mjs", "npx"],
-        ["npm/_npx/hash/node_modules/agent-platform/bin/agent-platform.mjs", "npx"],
-        ["pnpm/dlx/hash/node_modules/t3/dist/bin.mjs", "pnpm-dlx"],
+        ["npm/_npx/hash/node_modules/@buttercode/agent-platform/dist/bin.mjs", "npx"],
+        ["npm/_npx/hash/node_modules/@buttercode/agent-platform/bin/agent-platform.mjs", "npx"],
+        ["pnpm/dlx/hash/node_modules/@buttercode/agent-platform/dist/bin.mjs", "pnpm-dlx"],
         [".bun/install/cache/t3/dist/bin.mjs", "bunx"],
       ] as const) {
         const entry = path.join(root, relative);
@@ -147,7 +147,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         yield* fs.writeFileString(entry, "");
         yield* fs.writeFileString(
           path.join(path.dirname(entry), "../package.json"),
-          `{"name":"agent-platform","version":"${packageJson.version}","bin":{"agent-platform":"./bin/agent-platform.mjs"}}`,
+          `{"name":"@buttercode/agent-platform","version":"${packageJson.version}","bin":{"agent-platform":"./bin/agent-platform.mjs"}}`,
         );
         const launchedBy = entry.endsWith("agent-platform.mjs");
         const installation = yield* resolveServerInstallation.pipe(
@@ -170,7 +170,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       const prefix = path.join(root, "bunx-tools");
-      const packageRoot = path.join(prefix, "lib/node_modules/agent-platform");
+      const packageRoot = path.join(prefix, "lib/node_modules/@buttercode/agent-platform");
       const entry = path.join(packageRoot, "dist/bin.mjs");
       const globalBin = path.join(prefix, "bin/agent-platform");
       yield* fs.makeDirectory(path.dirname(entry), { recursive: true });
@@ -178,7 +178,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         path.join(packageRoot, "package.json"),
-        '{"name":"agent-platform","version":"0.0.45","bin":{"agent-platform":"./dist/bin.mjs"}}',
+        '{"name":"@buttercode/agent-platform","version":"0.0.45","bin":{"agent-platform":"./dist/bin.mjs"}}',
       );
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.Arguments, ["node", entry]),
