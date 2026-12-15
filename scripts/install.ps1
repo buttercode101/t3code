@@ -1,30 +1,30 @@
 # Installs the Agent Platform CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
-#   irm https://agent-platform.codes/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/buttercode101/t3code/buttercode/resource-disciplined-runtime/scripts/install.ps1 | iex
 #
 # Environment:
 #   AGENT_PLATFORM_CHANNEL           release train to follow: stable, nightly, or preview
-#                            (default: stable; preview is a maintainers' test train)
+#                            (default: preview during early access)
 #   AGENT_PLATFORM_VERSION           exact version to install (overrides AGENT_PLATFORM_CHANNEL)
-#   AGENT_PLATFORM_HOME              Agent Platform home directory (default: ~\.t3)
+#   AGENT_PLATFORM_HOME              Agent Platform home directory (default: ~\.agent-platform)
 #   AGENT_PLATFORM_INSTALL_BIN_DIR   where agent-platform.exe is linked (default: ~\.local\bin)
 #   AGENT_PLATFORM_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
 # The archive is unpacked into $AGENT_PLATFORM_HOME\runtime\versions\<version>, the
-# same layout `t3 service install` uses, so the service reuses this download.
+# same layout `agent-platform service install` uses, so the service reuses this download.
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$repo = "buttercode101/agent-platformcode"
+$repo = "buttercode101/t3code"
 $baseUrl = if ($env:AGENT_PLATFORM_RELEASE_BASE_URL) { $env:AGENT_PLATFORM_RELEASE_BASE_URL.TrimEnd("/") } else { "https://github.com/$repo/releases/download" }
-$t3Home = if ($env:AGENT_PLATFORM_HOME) { $env:AGENT_PLATFORM_HOME } else { Join-Path $HOME ".agent-platform" }
+$agentPlatformHome = if ($env:AGENT_PLATFORM_HOME) { $env:AGENT_PLATFORM_HOME } else { Join-Path $HOME ".agent-platform" }
 $binDir = if ($env:AGENT_PLATFORM_INSTALL_BIN_DIR) { $env:AGENT_PLATFORM_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
 
 function Fail([string] $message) {
-  Write-Error "t3 install: $message"
+  Write-Error "agent-platform install: $message"
   exit 1
 }
 
@@ -170,7 +170,7 @@ if (-not $version) {
   $version = $tag.Substring(1)
 }
 if ($version -match '-preview\.') {
-  Write-Warning "t3 $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set AGENT_PLATFORM_CHANNEL=stable (the default) for a supported build."
+  Write-Warning "Agent Platform $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set AGENT_PLATFORM_CHANNEL=stable (the default) for a supported build."
   if ($channel -ne "preview" -and -not $env:AGENT_PLATFORM_VERSION) {
     Fail "refusing a preview build that was not explicitly requested"
   }
@@ -178,7 +178,7 @@ if ($version -match '-preview\.') {
 
 $stem = "agent-platform-$version-win32-$arch"
 $archive = "$stem.zip"
-$versionsDir = Join-Path $t3Home "runtime\versions"
+$versionsDir = Join-Path $agentPlatformHome "runtime\versions"
 $targetDir = Join-Path $versionsDir $version
 $marker = Join-Path $targetDir ".install-complete"
 
@@ -197,7 +197,7 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
     } catch {
       $status = $_.Exception.Response.StatusCode.value__
       if ($status -eq 404) {
-        Fail "t3 $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g t3@$version'"
+        Fail "Agent Platform $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g agent-platform@$version'"
       }
       throw
     }
@@ -248,7 +248,7 @@ if (Test-Path -LiteralPath $shim) {
   if ($existingTarget) { $existingTarget = [System.IO.Path]::GetFullPath($existingTarget) }
   # Exactly <version>\agent-platform.exe, never another program inside a version.
   $owned = $existingTarget.StartsWith($ownedPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
-    ($existingTarget.Substring($ownedPrefix.Length) -match '^[^\\/]+\\t3\.exe$')
+    ($existingTarget.Substring($ownedPrefix.Length) -match '^[^\\/]+\\agent-platform\.exe$')
   if (-not $owned) {
     Fail "another Agent Platform launcher is already at $shim. Remove it and run this again, or run $(Join-Path $targetDir 'agent-platform.exe') directly."
   }
@@ -257,7 +257,7 @@ if (Test-Path -LiteralPath $shim) {
 # non-ASCII characters in the user's home path.
 [System.IO.File]::WriteAllText($shim, "@echo off`r`n`"$(Join-Path $targetDir 'agent-platform.exe')`" %*", (New-Object System.Text.UTF8Encoding $false))
 # Pruning keeps what this shim points at; a background service cannot see $binDir otherwise.
-$launchers = Join-Path $t3Home "runtime\launchers"
+$launchers = Join-Path $agentPlatformHome "runtime\launchers"
 $shimPath = (Resolve-Path -LiteralPath $shim).Path
 if (-not ((Test-Path $launchers) -and ((Get-Content $launchers) -contains $shimPath))) {
   [System.IO.File]::AppendAllText($launchers, "$shimPath`r`n", (New-Object System.Text.UTF8Encoding $false))
@@ -270,16 +270,16 @@ if ($binDir.Contains(";")) {
 } else {
   # Either side may end in a separator. Trim only here: a drive root keeps its `\` for Join-Path.
   $added = ($env:PATH -split ";" | ForEach-Object { $_.TrimEnd('\', '/') }) -notcontains $binDir.TrimEnd('\', '/')
-  # `irm | iex` runs in the user's own session, so t3 works in this window right away.
+  # `irm | iex` runs in the user's own session, so Agent Platform works in this window right away.
   # Last, so it never shadows another Agent Platform launcher.
   if ($added) { $env:Path = "$env:Path;$binDir" }
   # A t3 earlier on PATH runs instead, so name this one in full.
-  $first = Get-Command t3 -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  $first = Get-Command agent-platform -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($first -and [System.IO.Path]::GetFullPath($first.Source) -ne [System.IO.Path]::GetFullPath($shimPath)) {
     Write-Host "  Another t3 at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
   } elseif ($added) {
-    Write-Host "  Run ${bold}t3$reset to get started. For new windows, add $binDir to your PATH.`n"
+    Write-Host "  Run ${bold}agent-platform$reset to get started. For new windows, add $binDir to your PATH.`n"
   } else {
-    Write-Host "  Run ${bold}t3$reset to use Agent Platform here, or ${bold}agent-platform up$reset to use it from your other devices.`n"
+    Write-Host "  Run ${bold}agent-platform$reset to use Agent Platform here, or ${bold}agent-platform up$reset to use it from your other devices.`n"
   }
 }
