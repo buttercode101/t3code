@@ -80,6 +80,35 @@ jobs:
             sha256sum "$file"
           done < <(find artifacts/desktop -type f -name '*.AppImage')
 
+      - name: Build standalone Agent Platform CLI
+        env:
+          APP_VERSION: 0.1.0-preview.${{ github.run_number }}
+          AGENT_PLATFORM_TELEMETRY_CHANNEL: preview
+        run: node apps/server/scripts/cli.ts build-exe
+
+      - name: Package Linux VPS CLI archive
+        env:
+          APP_VERSION: 0.1.0-preview.${{ github.run_number }}
+          AGENT_PLATFORM_TELEMETRY_CHANNEL: preview
+        run: |
+          mkdir -p artifacts/cli
+          node scripts/build-cli-archive.ts --platform linux --arch x64 --version "0.1.0-preview.${{ github.run_number }}" --output-dir artifacts/cli
+
+      - name: Smoke-test Linux VPS CLI archive
+        run: |
+          archive="artifacts/cli/agent-platform-0.1.0-preview.${{ github.run_number }}-linux-x64.tar.gz"
+          test -s "$archive"
+          node scripts/smoke-cli-archive.ts --archive "$archive" --expect-version "0.1.0-preview.${{ github.run_number }}"
+          sha256sum "$archive"
+
+      - name: Upload Linux VPS CLI preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-platform-linux-cli-preview
+          path: artifacts/cli/*.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Linux desktop preview
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
