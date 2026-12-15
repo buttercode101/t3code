@@ -210,6 +210,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
         DesktopConfig.layerTest({
           AGENT_PLATFORM_HOME: `/tmp/t3-desktop-updates-test-${process.pid}`,
           AGENT_PLATFORM_DESKTOP_MOCK_UPDATES: "true",
+      AGENT_PLATFORM_DISABLE_AUTO_UPDATE: "false",
           AGENT_PLATFORM_DESKTOP_MOCK_UPDATE_SERVER_PORT: "4141",
           ...options.env,
         }),
