@@ -26,11 +26,14 @@ See [Product direction](./docs/PRODUCT_DIRECTION.md) for the current architectur
 
 ## Development status
 
-- Marketing website: preview deployed; static routes and build verified.
-- Server: resource attribution hardening and focused validation in progress.
-- Desktop: inherited Electron foundation; independent identity and build validation in progress.
-- Mobile: independent package identifiers, deep links, environment isolation, and icon generation in progress.
-- Stable releases: not published.
+- Marketing website: Vercel preview exists; the latest documentation changes still need a successful redeploy and route smoke test.
+- Server: bounded resource attribution, bounded live-stream buffers, and global provider-turn admission (default 4, configurable 1–16) are implemented in source. Per-agent OS-enforced CPU/memory/process quotas are not yet implemented.
+- Desktop: independent package/update identity and product-owned hosted-auth gating are in source; installer build and runtime workflows are not yet verified.
+- Mobile: independent Android/iOS identifiers, deep links and environment isolation are in source; the Android preview APK workflow has not yet passed.
+- Releases: no signed public installers or store builds have been published.
+- Hosted accounts and managed relay: intentionally disabled until Agent Platform operates its own services.
+
+See [Implementation status](./docs/IMPLEMENTATION_STATUS.md) for the exact distinction between source implementation, verified builds, deployments and outstanding acceptance gates.
 
 Do not use this branch as a production deployment or connect it to sensitive production credentials.
 
