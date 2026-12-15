@@ -168,6 +168,41 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(env.AGENT_PLATFORM_LAN, undefined);
       }),
     );
+
+    it.effect("strips legacy T3 credentials and runtime variables from spawned processes", () =>
+      Effect.gen(function* () {
+        const env = yield* createDevRunnerEnv({
+          mode: "dev",
+          baseEnv: {
+            T3CODE_PORT: "3773",
+            T3CODE_HOST: "0.0.0.0",
+            T3CODE_LAN: "true",
+            T3CODE_CLERK_PUBLISHABLE_KEY: "pk_legacy",
+            T3CODE_RELAY_URL: "https://relay.t3.codes",
+            VITE_T3CODE_RELAY_URL: "https://relay.t3.codes",
+            VITE_CLERK_PUBLISHABLE_KEY: "pk_legacy",
+            EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_legacy",
+          },
+          serverOffset: 0,
+          webOffset: 0,
+          t3Home: undefined,
+          browser: undefined,
+          autoBootstrapProjectFromCwd: undefined,
+          logWebSocketEvents: undefined,
+          host: undefined,
+          port: undefined,
+          devUrl: undefined,
+        });
+
+        assert.equal(env.AGENT_PLATFORM_PORT, "13773");
+        for (const key of Object.keys(env)) {
+          assert.isFalse(key.startsWith("T3CODE_"));
+          assert.isFalse(key.startsWith("VITE_T3CODE_"));
+        }
+        assert.equal(env.VITE_CLERK_PUBLISHABLE_KEY, undefined);
+        assert.equal(env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY, undefined);
+      }),
+    );
   });
 
   describe("resolveModePortOffsets", () => {
