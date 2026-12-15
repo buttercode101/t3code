@@ -7,6 +7,7 @@ on:
       - "apps/server/**"
       - "apps/mobile/**"
       - "apps/desktop/**"
+      - "apps/web/**"
       - "apps/site/**"
       - "packages/**"
       - "pnpm-lock.yaml"
@@ -18,6 +19,7 @@ on:
       - "apps/server/**"
       - "apps/mobile/**"
       - "apps/desktop/**"
+      - "apps/web/**"
       - "apps/site/**"
       - "packages/**"
       - "pnpm-lock.yaml"
@@ -51,7 +53,7 @@ jobs:
           cache: true
           run-install: false
       - run: vp install --filter @buttercode/agent-platform...
-      - name: Test Linux agent containment and orchestration
+      - name: Test Linux agent containment, admission and sustained transfer budgets
         run: >-
           vp run --filter @buttercode/agent-platform test --
           src/process/agentScope.test.ts
@@ -59,8 +61,28 @@ jobs:
           src/orchestration-v2/Orchestrator.control-reads.test.ts
           benchmarks/transferBudgetV2.integration.test.ts
 
+  shared:
+    name: Shared protocol and contract tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+          sparse-checkout-cone-mode: false
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - run: vp install --filter @t3tools/shared...
+      - run: vp run --filter @t3tools/shared test
+
   mobile:
-    name: Mobile tests and Expo configuration
+    name: Mobile app tests and Expo configuration
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -81,9 +103,9 @@ jobs:
       - run: EXPO_NO_DOTENV=1 vp run --filter @t3tools/mobile config:dev
 
   desktop:
-    name: Desktop tests and bundle build
+    name: Desktop app tests, CLI build and launch smoke
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -92,19 +114,67 @@ jobs:
             !/.repos/
             !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
           sparse-checkout-cone-mode: false
-      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config xvfb
       - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
         with:
           node-version-file: package.json
           cache: true
           run-install: false
-      - run: vp install --filter @t3tools/desktop...
+      - run: vp install --filter @t3tools/desktop... --filter @buttercode/agent-platform... --filter @t3tools/web...
       - run: vp run --filter @t3tools/desktop ensure:electron
       - run: vp run --filter @t3tools/desktop test
-      - run: vp run build:desktop:bundle
+      - name: Build desktop, server and web production assets
+        run: vp run build:desktop
+      - name: Verify eager web chunks
+        run: node apps/web/scripts/verify-eager-chunks.ts
+      - name: Build standalone Agent Platform CLI
+        run: |
+          node apps/server/scripts/cli.ts build-exe
+          apps/server/dist-exe/agent-platform --version
+      - name: Install Chromium for built web client boot check
+        run: node apps/web/node_modules/playwright/cli.js install --only-shell chromium
+      - name: Boot built web client
+        timeout-minutes: 3
+        run: node apps/web/scripts/verify-built-boot.ts
+      - name: Launch desktop app with a seeded thread
+        id: desktop_launch
+        timeout-minutes: 4
+        run: |
+          electron=$(node -p "require('./apps/desktop/node_modules/electron')")
+          xvfb-run -a node scripts/smoke-desktop-app.ts --executable "$electron" --app apps/desktop --artifacts-dir "$RUNNER_TEMP/desktop-launch-check"
+      - name: Upload desktop launch diagnostics
+        if: failure() && steps.desktop_launch.outcome == 'failure'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: agent-platform-desktop-launch-check
+          path: ${{ runner.temp }}/desktop-launch-check
+          if-no-files-found: ignore
+          retention-days: 7
+
+  web:
+    name: Web control-plane unit and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+            !/apps/mobile/modules/t3-terminal/Vendor/**/*.a
+          sparse-checkout-cone-mode: false
+      - uses: voidzero-dev/setup-vp@250f29ce396baf5e8f24498e17c0dfdebabc26eb
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - run: vp install --filter @t3tools/web...
+      - name: Install Chromium for browser tests
+        run: node apps/web/node_modules/playwright/cli.js install --only-shell chromium
+      - run: vp run --filter @t3tools/web test
 
   site:
-    name: Marketing site typecheck and build
+    name: Marketing site typecheck and production build
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
