@@ -59,7 +59,7 @@ export const resolveEntryPath = Effect.gen(function* () {
       .pipe(Effect.flatMap(decodeInstallManifest), Effect.option);
     if (
       Option.isSome(manifest) &&
-      manifest.value.name === "agent-platform" &&
+      manifest.value.name === "@buttercode/agent-platform" &&
       manifest.value.version === packageJson.version
     ) {
       return npmLauncher;
@@ -116,11 +116,11 @@ export const resolveServerInstallation = Effect.gen(function* () {
   )
     return null;
 
-  const packageRoot = path.join(prefix, "lib/node_modules/agent-platform");
+  const packageRoot = path.join(prefix, "lib/node_modules/@buttercode/agent-platform");
   const manifest = yield* fs
     .readFileString(path.join(packageRoot, "package.json"))
     .pipe(Effect.flatMap(decodeInstallManifest));
-  if (manifest.name !== "agent-platform" || !manifest.bin) return null;
+  if (manifest.name !== "@buttercode/agent-platform" || !manifest.bin) return null;
   const bin = yield* fs.realPath(path.join(packageRoot, manifest.bin["agent-platform"]));
   const globalBin = yield* fs.realPath(path.join(prefix, "bin/agent-platform"));
   if (globalBin !== bin || bin !== entry) return null;
@@ -130,7 +130,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
 /** The original package spec is unavailable at startup; infer its channel from the version. */
 function suggestedPackageSpec(version: string): string {
   const channel = /^[^-+]+-(nightly|preview)\./.exec(version)?.[1];
-  return channel === undefined ? "agent-platform" : `agent-platform@${channel}`;
+  return channel === undefined ? "@buttercode/agent-platform" : `@buttercode/agent-platform@${channel}`;
 }
 
 function formatCliCommand(input: {
