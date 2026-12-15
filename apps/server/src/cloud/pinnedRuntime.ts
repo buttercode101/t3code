@@ -699,7 +699,7 @@ const PINNED_RUNTIME_PRUNED_PREFIX = ".pruned-";
  */
 const PINNED_RUNTIME_PRUNE_GRACE = Duration.hours(1);
 /**
- * One `t3` launcher path per line, appended by the install scripts and by any prune that finds a
+ * One `agent-platform` launcher path per line, appended by the install scripts and by any prune that finds a
  * launcher on PATH. A service does not see the installer's `AGENT_PLATFORM_INSTALL_BIN_DIR` or the
  * interactive PATH, so this is how it finds a custom one, including installs that predate the file.
  */
@@ -723,7 +723,7 @@ export function launcherOwnsVersionsDir(
 
 /**
  * A launch agent's PATH names the runtime it was installed with, and a launcher started before an
- * update keeps passing that on. Point it at this runtime so agent shells run this `t3`.
+ * update keeps passing that on. Point it at this runtime so agent shells run this `agent-platform`.
  */
 export const pointServicePathAtRuntime = Effect.fn("pinnedRuntime.pointServicePathAtRuntime")(
   function* (baseDir: string, version: string) {
@@ -778,7 +778,7 @@ export const resolveLauncherPath = Effect.gen(function* () {
 });
 
 /**
- * `t3 update` repoints the launcher it was started through, which may be on neither PATH nor the
+ * `agent-platform update` repoints the launcher it was started through, which may be on neither PATH nor the
  * default bin dir. Unrecorded, the next prune would remove the runtime it now points at.
  */
 export const recordPinnedRuntimeLauncher = Effect.fn("cloud.pinned_runtime.record_launcher")(
@@ -809,7 +809,7 @@ export function isVersionExecutable(
   return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]t3(?:\.exe)?$/i.test(relative);
 }
 
-/** The executable a `agent-platform.cmd` shim written by the install script or `t3 update` runs. */
+/** The executable a `agent-platform.cmd` shim written by the install script or `agent-platform update` runs. */
 export const windowsShimTarget = (contents: string) => /^"([^"]+)"/m.exec(contents)?.[1];
 
 /** Like {@link windowsShimTarget}, but only for a shim exactly as written; never a user's wrapper. */
@@ -817,7 +817,7 @@ export const generatedWindowsShimTarget = (contents: string) =>
   /^@echo off\r?\n"([^"]+)" %\*\s*$/.exec(contents)?.[1];
 
 /**
- * The `t3` script the install scripts and `t3 update` write on macOS and Linux. Exec by absolute
+ * The `agent-platform` script the install scripts and `agent-platform update` write on macOS and Linux. Exec by absolute
  * path: through a symlink, argv0 is the link, and the Cursor SDK looks for its helpers beside it.
  */
 export const posixLauncherScript = (executable: string) =>
@@ -840,7 +840,7 @@ export const readPosixLauncherTarget = Effect.fn("cloud.pinned_runtime.read_posi
 );
 
 /**
- * The `t3` launchers that may have started this executable on macOS or Linux: the legacy symlink
+ * The `agent-platform` launchers that may have started this executable on macOS or Linux: the legacy symlink
  * into this home's runtime/versions it was run through, if any, then, since a script execs the
  * executable and argv0 names it, every unedited {@link posixLauncherScript} that runs it, PATH first.
  */
@@ -933,7 +933,7 @@ export const writePosixLauncher = Effect.fn("cloud.pinned_runtime.write_posix_la
   Effect.scoped,
 );
 
-/** Where the `t3` launchers written by the install scripts and `t3 update` point. */
+/** Where the `agent-platform` launchers written by the install scripts and `agent-platform update` point. */
 const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targets")(function* (
   baseDir: string,
 ) {
@@ -1010,8 +1010,8 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
 });
 
 /**
- * Resolved executables rather than command lines: a server started through the `t3` symlink
- * shows up as `t3 serve`, possibly from another T3 home that runs this home's runtimes. Windows
+ * Resolved executables rather than command lines: a server started through the `agent-platform` symlink
+ * shows up as `agent-platform serve`, possibly from another Agent Platform home that runs this home's runtimes. Windows
  * has no symlink launcher, and its `agent-platform.cmd` shim runs the absolute path, so command lines do there.
  */
 const runningExecutables = Effect.fn("cloud.pinned_runtime.running_executables")(function* () {
