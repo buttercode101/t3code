@@ -25,9 +25,10 @@ const devElectronCommand =
 const clerkPublishableKey = repoEnv.AGENT_PLATFORM_CLERK_PUBLISHABLE_KEY?.trim();
 const clerkJwtTemplate = repoEnv.AGENT_PLATFORM_CLERK_JWT_TEMPLATE?.trim();
 const relayUrl = repoEnv.AGENT_PLATFORM_RELAY_URL?.trim();
+const hostedAppUrl = repoEnv.AGENT_PLATFORM_HOSTED_APP_URL?.trim();
 const connectConfig: DesktopBridge["connectConfig"] =
-  clerkPublishableKey && clerkJwtTemplate && relayUrl
-    ? { clerkPublishableKey, clerkJwtTemplate, relayUrl }
+  clerkPublishableKey && clerkJwtTemplate && relayUrl && hostedAppUrl
+    ? { clerkPublishableKey, clerkJwtTemplate, relayUrl, hostedAppUrl }
     : null;
 const publicConfigDefine = {
   __AGENT_PLATFORM_BUILD_CLERK_PUBLISHABLE_KEY__: JSON.stringify(clerkPublishableKey ?? ""),
