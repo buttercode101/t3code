@@ -119,6 +119,6 @@ export function resolveWebIconOverrides(
 
   return assets[brand].map(({ sourceRelativePath, fileName }) => ({
     sourceRelativePath,
-    targetRelativePath: \`\${targetDirectory.replace(/[\\\\/]+$/u, "")}/\${fileName}\`,
+    targetRelativePath: `${targetDirectory}/${fileName}`,
   }));
 }
