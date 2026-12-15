@@ -118,16 +118,16 @@ function headline(
       return resolve(msg`Agent Platform on ${{ host }} did not receive this device's sign-in`);
     case "dpop_proof_rejected":
       return located.hop === "relay"
-        ? resolve(msg("remote relay rejected this device's sign-in proof"))
+        ? resolve(msg("Remote relay rejected this device's sign-in proof"))
         : resolve(msg`Agent Platform on ${{ host }} rejected this device's sign-in proof`);
     case "not_linked":
       return resolve(msg`${{ host }} is not linked to your remote relay account`);
     case "relay_error":
-      return resolve(msg("remote relay returned an error"));
+      return resolve(msg("Remote relay returned an error"));
     case "tunnel_pending":
       return resolve(msg`${{ host }}'s tunnel is still being set up`);
     case "tunnel_not_enabled":
-      return resolve(msg`remote relay is not turned on for ${{ host }}`);
+      return resolve(msg`Remote relay is not turned on for ${{ host }}`);
     case "released":
     case "tunnel_down":
       return resolve(msg`${{ host }}'s tunnel is offline`);
@@ -152,7 +152,7 @@ function headline(
       return resolve(msg("This device could not prepare the connection"));
     case "relay":
       return failure?.reason === "authentication"
-        ? resolve(msg("remote relay did not accept this device's sign-in"))
+        ? resolve(msg("Remote relay did not accept this device's sign-in"))
         : resolve(msg("This device can't reach remote relay"));
     case "tunnel":
       // The relay already reached the host when this device fails on its own.
@@ -160,7 +160,7 @@ function headline(
         failure?.reason === "transport" ||
         failure?.reason === "timeout"
         ? resolve(msg`This device can't reach ${{ host }}'s tunnel`)
-        : resolve(msg`remote relay could not reach ${{ host }}'s tunnel`);
+        : resolve(msg`Remote relay could not reach ${{ host }}'s tunnel`);
     case "server":
       if (failure?.reason === "permission") {
         return resolve(msg`This device does not have permission to access ${{ host }}`);
@@ -341,6 +341,8 @@ function steps(
 }
 
 
+
+const REMOTE_RELAY_NAME = "Remote relay";
 
 const HOP_ORDER = {
   relay: ["device", "relay", "tunnel", "server"],

@@ -75,7 +75,10 @@ describe("presentConnectionDiagnosis", () => {
         cause: new TypeError("Failed to fetch"),
       }),
     );
-    expect(diagnose(backoff(failure))?.headline).toBe("This device can't reach remote relay");
+    const diagnosis = diagnose(backoff(failure));
+    expect(diagnosis?.headline).toBe("This device can't reach remote relay");
+    expect(diagnosis?.hops[1]?.label).toBe("Remote relay");
+    expect(diagnosis?.moreInfoUrl).toBeNull();
     expect(results(backoff(failure))).toEqual([
       "device:ok",
       "relay:failed",
