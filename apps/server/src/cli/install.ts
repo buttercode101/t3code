@@ -58,9 +58,11 @@ export const installCli = Effect.fn("cli.install.install")(function* () {
   const runtime = yield* standaloneRuntime;
   const windows = platform === "win32";
   if (Option.isNone(runtime)) {
+    const script = windows
+      ? "irm https://raw.githubusercontent.com/buttercode101/t3code/buttercode/resource-disciplined-runtime/scripts/install.ps1 | iex"
+      : "curl -fsSL https://raw.githubusercontent.com/buttercode101/t3code/buttercode/resource-disciplined-runtime/scripts/install.sh | sh";
     return yield* new CliInstallError({
-      reason:
-        "This process is not running from a standalone Agent Platform release. Public installers are not available yet; use the source build instructions in README.md or the desktop app.",
+      reason: `This source build does not include a pinned runtime. Install the latest preview with \`${script}\`, or use the desktop app.`,
     });
   }
   const { executable, versionsDir, runtimeDir } = runtime.value;
