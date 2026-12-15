@@ -806,7 +806,7 @@ export function isVersionExecutable(
 ): boolean {
   const relative = path.relative(versionsDir, path.resolve(candidate));
   // On another Windows drive, relative() returns the absolute path, like `D:\agent-platform.exe`.
-  return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]t3(?:\.exe)?$/i.test(relative);
+  return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]agent-platform(?:\.exe)?$/i.test(relative);
 }
 
 /** The executable a `agent-platform.cmd` shim written by the install script or `agent-platform update` runs. */
