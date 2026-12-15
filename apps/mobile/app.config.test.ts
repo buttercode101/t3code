@@ -56,6 +56,8 @@ it.each([
   expect(config.ios?.associatedDomains).toBeUndefined();
   expect(config.android?.intentFilters).toBeUndefined();
   expect((config.extra as { eas?: { projectId?: string } }).eas?.projectId).toBeUndefined();
+  expect((config.extra as { relay?: { url?: string | null } }).relay?.url).toBeNull();
+  expect((config.extra as { clerk?: { publishableKey?: string | null } }).clerk?.publishableKey).toBeNull();
   expect(String(config.icon)).toContain("assets/generated/agent-platform-icon.png");
   expect(String(config.android?.adaptiveIcon?.foregroundImage)).toContain(
     "assets/generated/agent-platform-mark.png",
