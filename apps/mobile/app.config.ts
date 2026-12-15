@@ -57,8 +57,8 @@ const PREVIEW_ASSETS = {
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#171e18",
   androidAdaptiveBackgroundImage: undefined,
-  androidMonochromeIcon: "./assets/android-icon-mark.png",
-  androidNotificationIcon: "./assets/android-notification-icon.png",
+  androidMonochromeIcon: fromRepoRoot("assets/generated/agent-platform-mark.png"),
+  androidNotificationIcon: fromRepoRoot("assets/generated/agent-platform-notification.png"),
   androidNotificationColor: "#b5d5a7",
 } as const;
 
@@ -68,8 +68,8 @@ const RELEASE_ASSETS = {
   androidAdaptiveForeground,
   androidAdaptiveBackgroundColor: "#171e18",
   androidAdaptiveBackgroundImage: undefined,
-  androidMonochromeIcon: "./assets/android-icon-mark.png",
-  androidNotificationIcon: "./assets/android-notification-icon.png",
+  androidMonochromeIcon: fromRepoRoot("assets/generated/agent-platform-mark.png"),
+  androidNotificationIcon: fromRepoRoot("assets/generated/agent-platform-notification.png"),
   androidNotificationColor: "#b5d5a7",
 } as const;
 
