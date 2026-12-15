@@ -64,6 +64,10 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
 const DESKTOP_APP_ID = "systems.buttercode.agentplatform";
+const productEnvironment = loadAgentPlatformEnv();
+for (const [key, value] of Object.entries(productEnvironment)) {
+  if (value !== undefined) process.env[key] = value;
+}
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
