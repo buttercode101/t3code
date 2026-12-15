@@ -23,7 +23,7 @@ import {
 
 const layerTest = Layer.mergeAll(NodeServices.layer, NetService.layer, FetchHttpClient.layer);
 
-it.layer(layerTest)("t3 uninstall command", (it) => {
+it.layer(layerTest)("agent-platform uninstall command", (it) => {
   it.effect("names another home's service it leaves installed", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -33,10 +33,10 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
           supported: true,
           installed: true,
           current: true,
-          installedBaseDir: "/home/me/.t3",
-          otherBaseDir: "/home/me/.t3",
+          installedBaseDir: "/home/me/.agent-platform",
+          otherBaseDir: "/home/me/.agent-platform",
           unitPath: "/home/me/.config/systemd/user/t3code.service",
-          logPath: "/home/me/.t3/userdata/logs/boot-service.log",
+          logPath: "/home/me/.agent-platform/userdata/logs/boot-service.log",
         }),
         withStopped: (operation) => operation,
         restart: Effect.die("unexpected restart"),
@@ -61,7 +61,7 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
           ),
         ),
       );
-      assert.include(output, "--base-dir '/home/me/.t3'");
+      assert.include(output, "--base-dir '/home/me/.agent-platform'");
     }),
   );
 
@@ -72,7 +72,7 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-cli-test-" });
-        const baseDir = path.join(home, ".t3");
+        const baseDir = path.join(home, ".agent-platform");
         const entry = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
         const installed = entry("0.1.0");
         for (const executable of [installed, entry(packageJson.version)]) {
@@ -116,7 +116,7 @@ it.layer(layerTest)("t3 uninstall command", (it) => {
   );
 });
 
-it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
+it.layer(NodeServices.layer)("agent-platform uninstall launcher", (it) => {
   it.effect("claims only a launcher that points into this home's runtime tree", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -229,7 +229,7 @@ it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
       const cmdThroughAlias = path.join(root, "bin/t3-alias.cmd");
       const aliasExe = path.join(root, "alias/runtime/versions/1.0.0/t3");
       yield* fs.writeFileString(cmd, `@echo off\r\n"${exe}" %*`);
-      yield* fs.writeFileString(edited, `@echo off\r\nset "T3CODE_HOME=D:\\other"\r\n"${exe}" %*`);
+      yield* fs.writeFileString(edited, `@echo off\r\nset "AGENT_PLATFORM_HOME=D:\\other"\r\n"${exe}" %*`);
       yield* fs.writeFileString(cmdThroughAlias, `@echo off\r\n"${aliasExe}" %*`);
       yield* fs.writeFileString(
         path.join(root, "runtime/launchers"),
@@ -256,7 +256,7 @@ it.layer(NodeServices.layer)("t3 uninstall launcher", (it) => {
 });
 
 it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
-  "t3 uninstall has cmd.exe remove the runtime directory with System32 tools, preserving spaces and literal environment-variable syntax",
+  "agent-platform uninstall has cmd.exe remove the runtime directory with System32 tools, preserving spaces and literal environment-variable syntax",
   () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -266,7 +266,7 @@ it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
       yield* fs.makeDirectory(path.join(runtimeDir, "versions", "1.0.0"), { recursive: true });
       yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "t3.exe"), "");
 
-      // The directory `t3 uninstall` is run from holds its own `ping`, which must stay unused.
+      // The directory `agent-platform uninstall` is run from holds its own `ping`, which must stay unused.
       const marker = path.join(root, "ping-ran.txt");
       yield* fs.writeFileString(path.join(root, "ping.cmd"), '@echo ran>"%~dp0ping-ran.txt"\r\n');
       yield* Effect.acquireRelease(
