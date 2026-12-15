@@ -27,7 +27,7 @@
     "build:desktop": "vp run --filter @t3tools/desktop --filter @buttercode/agent-platform build",
     "build:desktop:bundle": "vp run --filter @t3tools/desktop build:bundle",
     "build:resource-monitor": "cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml",
-    "check": "vp run --filter @buttercode/agent-platform-site typecheck && effect-tsgo vp check",
+    "check": "vp run --filter @buttercode/agent-platform-site build && effect-tsgo vp check",
     "check:changed": "node scripts/check-changed.ts",
     "report:server": "node scripts/metrics/server/server-metrics.ts",
     "report:client": "node scripts/metrics/web/client-metrics.ts",
