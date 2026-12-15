@@ -34,7 +34,7 @@ if (
     !IOS_BUNDLE_IDENTIFIER_PATTERN.test(personalTeamBundleIdentifier))
 ) {
   throw new Error(
-    "AGENT_PLATFORM_IOS_PERSONAL_TEAM_BUNDLE_IDENTIFIER must be a reverse-DNS identifier such as com.example.t3code when AGENT_PLATFORM_IOS_PERSONAL_TEAM=1.",
+    "AGENT_PLATFORM_IOS_PERSONAL_TEAM_BUNDLE_IDENTIFIER must be a reverse-DNS identifier such as systems.buttercode.agentplatform when AGENT_PLATFORM_IOS_PERSONAL_TEAM=1.",
   );
 }
 
