@@ -337,6 +337,21 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
     VITE_DEV_SERVER_URL: devUrl?.toString() ?? `http://${DEV_WEB_LOOPBACK_HOST}:${webPort}`,
   };
 
+  // Never pass credentials or configuration from the upstream T3 project into this process.
+  for (const key of Object.keys(output)) {
+    if (
+      key.startsWith("T3CODE_") ||
+      key.startsWith("VITE_T3CODE_") ||
+      key === "VITE_CLERK_PUBLISHABLE_KEY" ||
+      key === "VITE_CLERK_JWT_TEMPLATE" ||
+      key === "VITE_CLERK_CLI_OAUTH_CLIENT_ID" ||
+      key === "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY" ||
+      key === "EXPO_PUBLIC_CLERK_JWT_TEMPLATE"
+    ) {
+      delete output[key];
+    }
+  }
+
   const path = yield* Path.Path;
   // The server stores an explicit home's state in userdata, which for ~/.agent-platform is the live
   // install. Left implicit, dev state goes to ~/.agent-platform/dev.
