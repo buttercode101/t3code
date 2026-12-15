@@ -273,10 +273,10 @@ if ($binDir.Contains(";")) {
   # `irm | iex` runs in the user's own session, so Agent Platform works in this window right away.
   # Last, so it never shadows another Agent Platform launcher.
   if ($added) { $env:Path = "$env:Path;$binDir" }
-  # A t3 earlier on PATH runs instead, so name this one in full.
+  # An Agent Platform launcher earlier on PATH runs instead, so name this one in full.
   $first = Get-Command agent-platform -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($first -and [System.IO.Path]::GetFullPath($first.Source) -ne [System.IO.Path]::GetFullPath($shimPath)) {
-    Write-Host "  Another t3 at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
+    Write-Host "  Another Agent Platform launcher at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
   } elseif ($added) {
     Write-Host "  Run ${bold}agent-platform$reset to get started. For new windows, add $binDir to your PATH.`n"
   } else {
