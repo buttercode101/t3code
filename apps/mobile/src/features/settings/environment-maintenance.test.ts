@@ -1,6 +1,7 @@
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { CLI_RELEASES_PAGE_URL } from "@t3tools/shared/cliRelease";
 import { canMaintainEnvironment, findEnvironmentUpdate } from "./environment-maintenance";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -66,7 +67,7 @@ describe("environment release checks", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) =>
-        url === "https://github.com/pingdotgg/t3code/releases.atom"
+        url === `${CLI_RELEASES_PAGE_URL}.atom`
           ? feed(
               "desktop-preview",
               "v1.0.0-preview.20260924.3",
