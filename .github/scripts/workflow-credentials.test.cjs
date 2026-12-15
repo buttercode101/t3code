@@ -312,9 +312,11 @@ for (const workflow of [
   "workflows/mobile-eas-preview.yml",
   "workflows/mobile-eas-preview-fork.yml",
 ]) {
-  test(`the ${workflow} fallback resolves a valid Expo build URL`, () => {
+  test(`the ${workflow} fallback builds its Expo URL from the configured project`, () => {
     const source = read(workflow);
-    assert.match(source, /https:\\/\\/expo\\.dev\\/accounts\\/expo\\/projects\\/agent-platform\\/builds\\/\\\\\\(\\.id\\)/);
+    assert.match(source, /expo config --json \\| jq -er/);
+    assert.match(source, /--arg owner "\\$expo_owner" --arg slug "\\$expo_slug"/);
+    assert.match(source, /https:\\/\\/expo\\.dev\\/accounts\\/\\(\\$owner\\)\\/projects\\/\\(\\$slug\\)\\/builds\\/\\(\\.id\\)/);
     assert.doesNotMatch(source, /https:\\/\\/expo\\.dev\\/\\\\\\(\\.id\\)/);
   });
 }
