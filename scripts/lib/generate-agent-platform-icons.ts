@@ -166,8 +166,8 @@ export function generateAgentPlatformIcons(repoRoot = REPO_ROOT): void {
         background_color: "#101310",
         theme_color: "#101310",
         icons: [
-          { src: "/icons/agent-platform-icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icons/agent-platform-icon-512.png", sizes: "512x512", type: "image/png" },
+          { src: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icon-512x512.png", sizes: "512x512", type: "image/png" },
         ],
       },
       null,
