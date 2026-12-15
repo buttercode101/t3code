@@ -53,8 +53,10 @@ function add(
   return {
     component: input.component,
     operation: input.operation,
-    logicalReadBytes: (current?.logicalReadBytes ?? 0) + nonNegativeInteger(input.logicalReadBytes, 0),
-    logicalWriteBytes: (current?.logicalWriteBytes ?? 0) + nonNegativeInteger(input.logicalWriteBytes, 0),
+    logicalReadBytes:
+      (current?.logicalReadBytes ?? 0) + nonNegativeInteger(input.logicalReadBytes, 0),
+    logicalWriteBytes:
+      (current?.logicalWriteBytes ?? 0) + nonNegativeInteger(input.logicalWriteBytes, 0),
     count: (current?.count ?? 0) + nonNegativeInteger(input.count, 1),
     durationMs: (current?.durationMs ?? 0) + nonNegativeInteger(input.durationMs, 0),
   };
