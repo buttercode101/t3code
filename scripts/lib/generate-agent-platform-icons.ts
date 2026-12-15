@@ -5,7 +5,6 @@ import * as NodeZlib from "node:zlib";
 import * as NodeURL from "node:url";
 
 const REPO_ROOT = NodePath.resolve(NodeURL.fileURLToPath(import.meta.url), "../../..");
-const OUTPUT = NodePath.join(REPO_ROOT, "assets", "generated");
 const SAGE = [181, 213, 167] as const;
 const DARK = [23, 30, 24] as const;
 const WHITE = [255, 255, 255] as const;
