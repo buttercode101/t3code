@@ -231,7 +231,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" });
       const home = path.join(root, "home");
       const alias = path.join(root, "home-link");
       const baseDir = symlinked ? alias : home;
@@ -370,7 +370,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
         const path = yield* Path.Path;
         const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
         const root = yield* fs.realPath(
-          yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" }),
+          yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" }),
         );
         // A quote and a space in the home path exercise the script's quoting.
         const home = path.join(root, "it's home");
@@ -455,7 +455,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" });
       yield* TestClock.setTime(Duration.toMillis(Duration.days(1)));
       for (const version of ["1.0.0", "2.0.0"]) {
         const directory = path.join(root, "runtime/versions", version);
@@ -511,7 +511,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" });
       const newExe = path.join(root, "runtime/versions/2.0.0/agent-platform");
       const copy = path.join(root, "copy/agent-platform");
       const foreign = path.join(root, "foreign/agent-platform");
@@ -545,7 +545,7 @@ it.layer(NodeServices.layer)("agent-platform update launcher", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const delimiter = (yield* HostProcess.Platform) === "win32" ? ";" : ":";
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" });
       const launcher = path.join(root, "bin/agent-platform");
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(launcher, "", { mode: 0o755 });
@@ -633,7 +633,7 @@ it.layer(NodeServices.layer)("agent-platform update checks the database before s
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-" });
       const databasePath = path.join(baseDir, "userdata", "statev2.sqlite");
       const runtime = pinnedRuntimePaths(path, baseDir, targetVersion, "linux");
       yield* fs.makeDirectory(runtime.versionDir, { recursive: true });
@@ -644,7 +644,7 @@ it.layer(NodeServices.layer)("agent-platform update checks the database before s
           supported: true,
           installed: false,
           current: false,
-          unitPath: path.join(baseDir, "t3code.service"),
+          unitPath: path.join(baseDir, "agent-platform.service"),
           logPath: path.join(baseDir, "boot-service.log"),
         }),
       );
@@ -657,7 +657,7 @@ it.layer(NodeServices.layer)("agent-platform update checks the database before s
           }
           // A target's --version always answers, whatever its database support.
           return input.args?.includes("--version") === true
-            ? Effect.succeed(preflightOutput(`t3 v${targetVersion}\n`))
+            ? Effect.succeed(preflightOutput(`agent-platform v${targetVersion}\n`))
             : unrelatedLsof.run(input);
         },
       });
@@ -709,13 +709,13 @@ it.layer(NodeServices.layer)("agent-platform update checks the database before s
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-mirror-401-" });
+      const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "agent-platform-update-mirror-401-" });
       const service = makeBootServiceLayer(
         Effect.succeed<BootService.BootServiceStatus>({
           supported: true,
           installed: false,
           current: false,
-          unitPath: path.join(baseDir, "t3code.service"),
+          unitPath: path.join(baseDir, "agent-platform.service"),
           logPath: path.join(baseDir, "boot-service.log"),
         }),
       );
