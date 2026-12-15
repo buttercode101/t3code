@@ -214,7 +214,7 @@ case "$version" in
       "Agent Platform ${version} is a preview build." \
       "  Preview builds are cut by maintainers from unreleased branches to exercise the release" \
       "  pipeline. They can be broken, receive no fixes, and are never offered as updates." \
-      "  Set AGENT_PLATFORM_CHANNEL=stable (the default) for a supported build." >&2
+      "  Set AGENT_PLATFORM_CHANNEL=stable when stable releases are available." >&2
     if [ "$channel" != "preview" ] && [ -z "${AGENT_PLATFORM_VERSION:-}" ]; then
       fail "refusing a preview build that was not explicitly requested"
     fi
