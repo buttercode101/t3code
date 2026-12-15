@@ -544,8 +544,8 @@ export function formatConnectReachable(
   ].join(" · ");
 }
 
-/** Sections of docs/user/t3-connect-troubleshooting.md (GitHub heading anchors). */
-const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
+/** Sections of docs/user/remote-access-troubleshooting.md (GitHub heading anchors). */
+const REMOTE_ACCESS_TROUBLESHOOTING_SECTIONS = [
   "the-hosts-tunnel-is-offline",
   "port-7844-is-blocked-on-the-host",
   "the-host-does-not-answer",
@@ -556,10 +556,10 @@ const T3_CONNECT_TROUBLESHOOTING_SECTIONS = [
   "the-host-runs-an-older-agent-platform",
   "remote-access-returned-an-error",
 ] as const;
-export type T3ConnectTroubleshootingSection = (typeof T3_CONNECT_TROUBLESHOOTING_SECTIONS)[number];
+export type RemoteAccessTroubleshootingSection = (typeof REMOTE_ACCESS_TROUBLESHOOTING_SECTIONS)[number];
 
 /** Clients, the CLI, and server logs link here as "More info". */
-export function t3ConnectTroubleshootingUrl(section: T3ConnectTroubleshootingSection): string {
+export function remoteAccessTroubleshootingUrl(section: RemoteAccessTroubleshootingSection): string {
   return `https://github.com/buttercode101/t3code/blob/buttercode/resource-disciplined-runtime/docs/user/remote-access-troubleshooting.md#${section}`;
 }
 
@@ -573,10 +573,10 @@ const REACHABILITY_SECTION = {
   unexpected_response: "the-host-does-not-answer",
   dns_failed: "the-remote-address-does-not-resolve-or-answer",
   timeout: "the-remote-address-does-not-resolve-or-answer",
-} satisfies Record<EnvironmentConnectReachabilityCause, T3ConnectTroubleshootingSection>;
+} satisfies Record<EnvironmentConnectReachabilityCause, RemoteAccessTroubleshootingSection>;
 
 export function connectReachabilityHelpUrl(cause: EnvironmentConnectReachabilityCause): string {
-  return t3ConnectTroubleshootingUrl(REACHABILITY_SECTION[cause]);
+  return remoteAccessTroubleshootingUrl(REACHABILITY_SECTION[cause]);
 }
 
 export const EnvironmentCloudLinkStateResult = Schema.Struct({
