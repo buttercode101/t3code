@@ -125,7 +125,7 @@ jobs:
     env:
       APP_VARIANT: preview
       EXPO_NO_TYPESCRIPT_SETUP: "1"
-      AGENT_PLATFORM_MOBILE_VERSION: 0.1.0
+      AGENT_PLATFORM_MOBILE_VERSION: 0.1.0-preview.${{ github.run_number }}
       AGENT_PLATFORM_MOBILE_VERSION_POLICY: fingerprint
       NODE_OPTIONS: --max-old-space-size=6144
     steps:
