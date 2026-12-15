@@ -731,7 +731,7 @@ it.layer(NodeServices.layer)("pointServicePathAtRuntime", (it) => {
     "points only a service child's PATH at its own runtime",
     () =>
       Effect.gen(function* () {
-        const installedPath = "/home/user/.t3/runtime/versions/1.0.0:/usr/bin:/bin";
+        const installedPath = "/home/user/.agent-platform/runtime/versions/1.0.0:/usr/bin:/bin";
         const service = { PATH: installedPath, [SERVICE_LAUNCHER_CONTEXT_ENV]: "{}" };
         const foreground = { PATH: installedPath };
         for (const environment of [service, foreground]) {
@@ -740,7 +740,7 @@ it.layer(NodeServices.layer)("pointServicePathAtRuntime", (it) => {
             Effect.provideService(HostProcess.Environment, environment),
           );
         }
-        assert.equal(service.PATH, "/home/user/.t3/runtime/versions/1.1.0:/usr/bin:/bin");
+        assert.equal(service.PATH, "/home/user/.agent-platform/runtime/versions/1.1.0:/usr/bin:/bin");
         assert.equal(foreground.PATH, installedPath);
       }),
   );
