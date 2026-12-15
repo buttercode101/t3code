@@ -11,6 +11,7 @@ This documentation index is for the independent Agent Platform product being bui
 
 ## Product and engineering
 
+- [Implementation and release status](./IMPLEMENTATION_STATUS.md)
 - [Product direction, runtime requirements and release gates](./PRODUCT_DIRECTION.md)
 - [Architecture and implementation notes](./internals/01_architecture.md)
 
