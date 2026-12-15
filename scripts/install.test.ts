@@ -145,7 +145,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh Age
       // A link that only looks like it points into versions (join() would normalize the ..).
       await NodeFSP.rm(link);
       await NodeFSP.mkdir(NodePath.join(home, "other"), { recursive: true });
-      await NodeFSP.writeFile(NodePath.join(home, "other/t3"), "#!/bin/sh\n");
+      await NodeFSP.writeFile(NodePath.join(home, "other/agent-platform"), "#!/bin/sh\n");
       await NodeFSP.symlink(`${home}/runtime/versions/../../other/agent-platform`, link);
       const climbing = await installOver({ script: "install.sh", home, binDir });
       expect(climbing.code).not.toBe(0);
@@ -162,7 +162,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh Age
 
       // An upgrade over an older version's link, written through a symlinked Agent Platform home.
       await NodeFSP.rm(link);
-      await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/t3"), link);
+      await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/agent-platform"), link);
       await NodeFSP.symlink(home, NodePath.join(root, "alias"));
       const upgrade = await installOver({
         script: "install.sh",
@@ -210,14 +210,14 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh Age
       expect(relative.output).toContain(`'export PATH="$PATH:$HOME/bin"'`);
 
       // A launcher script someone edited is theirs now.
-      const edited = `${launcherScript(NodePath.join(home, "runtime/versions/1.2.3/t3"))}# mine\n`;
+      const edited = `${launcherScript(NodePath.join(home, "runtime/versions/1.2.3/agent-platform"))}# mine\n`;
       await NodeFSP.writeFile(link, edited);
       const overEdited = await installOver({ script: "install.sh", home, binDir });
       expect(overEdited.code).not.toBe(0);
       expect(await NodeFSP.readFile(link, "utf8")).toBe(edited);
 
       await NodeFSP.rm(link);
-      await NodeFSP.symlink(NodePath.join(home, "bin/t3"), link);
+      await NodeFSP.symlink(NodePath.join(home, "bin/agent-platform"), link);
       const overDesktop = await installOver({
         script: "install.sh",
         home: `${home}//`,
@@ -225,7 +225,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh Age
       });
       expect(overDesktop.code, overDesktop.output).toBe(0);
       expect(await NodeFSP.readFile(link, "utf8")).toBe(
-        launcherScript(NodePath.join(home, "runtime/versions/1.2.3/t3")),
+        launcherScript(NodePath.join(home, "runtime/versions/1.2.3/agent-platform")),
       );
     } finally {
       await NodeFSP.rm(root, { recursive: true, force: true });
@@ -414,7 +414,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
               await NodeFSP.readFile(NodePath.join(versions, version, ".install-complete"), "utf8"),
             ).toBe("1.2.3\n");
             expect(
-              NodeChildProcess.execFileSync(NodePath.join(root, "bin/t3"), ["--version"], {
+              NodeChildProcess.execFileSync(NodePath.join(root, "bin/agent-platform"), ["--version"], {
                 encoding: "utf8",
               }).trim(),
             ).toBe("agent-platform v1.2.3");
