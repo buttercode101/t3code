@@ -417,6 +417,14 @@ const startFailureMessage = (error: Error): string => {
   );
 };
 
+export const DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS = 4;
+export const MAX_CONCURRENT_PROVIDER_TURNS = 16;
+
+export function normalizeMaxConcurrentProviderTurns(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS;
+  return Math.min(MAX_CONCURRENT_PROVIDER_TURNS, Math.max(1, Math.floor(value)));
+}
+
 export interface ProviderTurnStartServiceV2Shape {
   readonly start: (input: {
     readonly threadId: ThreadId;
@@ -3388,7 +3396,7 @@ export const layer: Layer.Layer<
     const configuredMaxConcurrentTurns = yield* Config.Number("AGENT_PLATFORM_MAX_CONCURRENT_TURNS").pipe(
       Config.withDefault(4),
     );
-    const maxConcurrentTurns = Math.min(16, Math.max(1, Math.floor(configuredMaxConcurrentTurns)));
+    const maxConcurrentTurns = normalizeMaxConcurrentProviderTurns(configuredMaxConcurrentTurns);
     if (maxConcurrentTurns !== configuredMaxConcurrentTurns) {
       yield* Effect.logWarning("clamping Agent Platform concurrent turn limit", {
         configured: configuredMaxConcurrentTurns,
