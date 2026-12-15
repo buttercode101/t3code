@@ -57,6 +57,7 @@ jobs:
           src/process/agentScope.test.ts
           src/orchestration-v2/ProviderTurnStartService.resourceAdmission.test.ts
           src/orchestration-v2/Orchestrator.control-reads.test.ts
+          benchmarks/transferBudgetV2.integration.test.ts
 
   mobile:
     name: Mobile tests and Expo configuration
