@@ -45,7 +45,11 @@ export function loadAgentPlatformEnv(input?: {
     ...readEnvFile(NodePath.join(repoRoot, ".env.local")),
     ...(input?.baseEnv ?? process.env),
   };
-  return Object.fromEntries(AGENT_PLATFORM_KEYS.map((key) => [key, merged[key]])) as Record<
+  const entries = AGENT_PLATFORM_KEYS.flatMap((key) => {
+    const value = merged[key];
+    return typeof value === "string" && value.length > 0 ? [[key, value] as const] : [];
+  });
+  return Object.fromEntries(entries) as Record<
     (typeof AGENT_PLATFORM_KEYS)[number],
     string | undefined
   >;
