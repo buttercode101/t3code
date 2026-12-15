@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
 import * as Effect from "effect/Effect";
+import { describe, expect, it } from "vite-plus/test";
 
 import {
   DEFAULT_MAX_CONCURRENT_PROVIDER_TURNS,
+  makeProviderTurnAdmission,
   MAX_CONCURRENT_PROVIDER_TURNS,
   normalizeMaxConcurrentProviderTurns,
-  makeProviderTurnAdmission,
 } from "./ProviderTurnStartService.ts";
 
 describe("normalizeMaxConcurrentProviderTurns", () => {
