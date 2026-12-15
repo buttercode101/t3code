@@ -40,7 +40,7 @@ export const DesktopConfig = Config.all({
   t3Home: trimmedString("AGENT_PLATFORM_HOME"),
   devServerUrl: Config.URL("VITE_DEV_SERVER_URL").pipe(Config.option),
   appUserModelIdOverride: trimmedString("AGENT_PLATFORM_DESKTOP_APP_USER_MODEL_ID"),
-  devRemoteT3ServerEntryPath: trimmedString("AGENT_PLATFORM_DEV_REMOTE_T3_SERVER_ENTRY_PATH"),
+  devRemoteT3ServerEntryPath: trimmedString("AGENT_PLATFORM_DEV_REMOTE_SERVER_ENTRY_PATH"),
   configuredBackendPort: Config.Port("AGENT_PLATFORM_PORT").pipe(Config.option),
   commitHashOverride: trimmedString("AGENT_PLATFORM_COMMIT_HASH"),
   desktopLanHostOverride: trimmedString("AGENT_PLATFORM_DESKTOP_LAN_HOST"),
