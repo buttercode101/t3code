@@ -138,7 +138,7 @@ const findUnrecordedLaunchers = Effect.fn("cli.uninstall.find_unrecorded_launche
   const home = yield* HostProcess.HomeDirectory;
   const candidates = [
     // Resolved as `t3 install` resolves it.
-    path.resolve(environment["T3CODE_INSTALL_BIN_DIR"]?.trim() || path.join(home, ".local", "bin")),
+    path.resolve(environment["AGENT_PLATFORM_INSTALL_BIN_DIR"]?.trim() || path.join(home, ".local", "bin")),
     // A relative PATH entry names a different folder in every working directory.
     ...(environment["PATH"] ?? environment["Path"] ?? "")
       .split(platform === "win32" ? ";" : ":")
@@ -155,7 +155,7 @@ const findUnrecordedLaunchers = Effect.fn("cli.uninstall.find_unrecorded_launche
 });
 
 // cmd.exe needs verbatim quoting and literal paths, with delayed expansion disabled. The shell
-// starts in System32 and runs ping from there, whatever directory `t3 uninstall` was run in.
+// starts in System32 and runs ping from there, whatever directory `agent-platform uninstall` was run in.
 // Detached, it has no console, so ping would open a window of its own without headless conhost.
 export function spawnWindowsRemoval(environment: NodeJS.ProcessEnv, dir: string) {
   const ping = windowsSystem32Path(environment, "ping.exe");
@@ -249,12 +249,12 @@ export const uninstallCommand = Command.make("uninstall", {
 const logLeftService = (plan: UninstallPlan) =>
   plan.unknownHomeService !== undefined
     ? Console.log(
-        `A T3 Code service definition was found, but its T3 home could not be determined, so it was not removed. Check ${plan.unknownHomeService}.`,
+        `A Agent Platform service definition was found, but its T3 home could not be determined, so it was not removed. Check ${plan.unknownHomeService}.`,
       )
     : plan.otherHomeService === undefined
       ? Effect.void
       : Console.log(
-          `The T3 Code service serves ${plan.otherHomeService}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(plan.otherHomeService)}\` to remove it.`,
+          `The Agent Platform service serves ${plan.otherHomeService}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(plan.otherHomeService)}\` to remove it.`,
         );
 
 const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
@@ -352,6 +352,6 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
     }
   }
   yield* Console.log("");
-  yield* Console.log("t3 is uninstalled. Thanks for trying T3 Code.");
+  yield* Console.log("t3 is uninstalled. Thanks for trying Agent Platform.");
   yield* logLeftService(plan);
 });
