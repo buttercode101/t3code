@@ -70,9 +70,9 @@ const make = Effect.fn("resourceTelemetry.resourceAttribution.make")(function* (
       const existing = next.get(entryKey);
       if (existing !== undefined) {
         next.set(entryKey, add(existing, {
+          ...input,
           component: boundedLabel(input.component),
           operation: boundedLabel(input.operation),
-          ...input,
         }));
         return next;
       }
